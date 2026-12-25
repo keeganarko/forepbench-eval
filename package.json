@@ -1,0 +1,24 @@
+{
+  "name": "forepbench-eval",
+  "version": "0.2.0",
+  "description": "Independent open-source TypeScript execution grader, counterfactual perturbation harness, and statistical audit suite for FoRepBench (KDD 2025 Workshop, arXiv:2508.11715).",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "forepbench-eval": "./dist/src/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "fetch-data": "node scripts/fetch-data.mjs",
+    "validate": "npm run build && node dist/src/cli.js validate"
+  },
+  "dependencies": {
+    "hyperformula": "^3.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}

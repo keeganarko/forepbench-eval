@@ -1,0 +1,17 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npm run fetch-data
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run validate
+      - run: node dist/src/cli.js audit --file results/gpt-4.1_synthetic.jsonl
+      - run: node dist/src/cli.js compare --a results/gpt-4.1_synthetic.jsonl --b results/gpt-4.1-mini_synthetic.jsonl
