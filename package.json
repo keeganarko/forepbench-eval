@@ -1,7 +1,7 @@
 {
   "name": "forepbench-eval",
   "version": "0.2.0",
-  "description": "Independent open-source TypeScript execution grader, counterfactual perturbation harness, and statistical audit suite for FoRepBench (KDD 2025 Workshop, arXiv:2508.11715).",
+  "description": "Execution-based eval harness and perturbation grader for FoRepBench.",
   "type": "module",
   "license": "MIT",
   "bin": {
