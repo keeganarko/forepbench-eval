@@ -9,10 +9,12 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "build-worker": "node scripts/build-worker.mjs",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && node --test dist/test/*.test.js",
     "fetch-data": "node scripts/fetch-data.mjs",
-    "validate": "npm run build && node dist/src/cli.js validate"
+    "validate": "npm run build && node dist/src/cli.js validate",
+    "generate-manifest": "npm run build && node scripts/generate-manifest.mjs"
   },
   "dependencies": {
     "hyperformula": "^3.0.0"

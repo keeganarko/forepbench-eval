@@ -29,8 +29,8 @@ Detailed methodological disclosures, full leaderboard metrics (with 95% cluster 
 Mutating referenced input cells extracted from **both** reference and candidate formulas overturned 9 single-state matches:
 
 1. **`seed-004` (real MrExcel forum case, all 4 models):** Candidates searched `M2` instead of `C2` (`SEARCH(M2, C:C)`). On the static sheet both returned `"Yes"`, passing single-state execution; perturbing `M2` flipped the candidate to `"No"` while the reference remained `"Yes"`.
-2. **`synthetic-043` (all 4 models — noisy synthetic reference):** The user asked to multiply price and stock (`B2*C2`), and all 4 models wrote `=B2*C2`. The synthetic reference retained `=IF(B2=0,0,B2*C2/B2)` (computing `Stock`), hidden on the static sheet where `B2 = 0`.
-3. **`synthetic-110` (`gpt-4.1` — noisy synthetic reference):** The synthetic reference mixed Laptop row `B2:C2` with Tablet denominator `C3` (`=IF(C3<>0,(B2-C2)/C3,"")`), whereas `gpt-4.1` normalized to row 3 (`=IF(C3=0,"",(B3-C3)/C3)`), hidden on the static sheet where `C3 = 0`.
+2. **`synthetic-043` (all 4 models — noisy synthetic reference, reported in [microsoft/prose-benchmarks#27](https://github.com/microsoft/prose-benchmarks/issues/27)):** The user asked to multiply price and stock (`B2*C2`), and all 4 models wrote `=B2*C2`. The synthetic reference retained `=IF(B2=0,0,B2*C2/B2)` (computing `Stock`), hidden on the static sheet where `B2 = 0`.
+3. **`synthetic-110` (`gpt-4.1` — noisy synthetic reference, reported in [microsoft/prose-benchmarks#27](https://github.com/microsoft/prose-benchmarks/issues/27)):** The synthetic reference mixed Laptop row `B2:C2` with Tablet denominator `C3` (`=IF(C3<>0,(B2-C2)/C3,"")`), whereas `gpt-4.1` normalized to row 3 (`=IF(C3=0,"",(B3-C3)/C3)`), hidden on the static sheet where `C3 = 0`.
 
 ## 3. HyperFormula Engine Coverage vs. Proprietary `Calc.ts`
 

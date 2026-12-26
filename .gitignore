@@ -1,4 +1,11 @@
 node_modules/
 dist/
 data/
+logs/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+__pycache__/
+*.egg-info/
 .DS_Store

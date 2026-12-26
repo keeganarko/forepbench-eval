@@ -306,6 +306,8 @@ export function evaluateFormulaOnMatrices(
   const hf = HyperFormula.buildFromSheets(matrices, {
     licenseKey: "gpl-v3",
     useArrayArithmetic: true,
+    maxRows: MAX_SAFE_ROWS,
+    maxColumns: MAX_SAFE_COLS,
   });
 
   try {
