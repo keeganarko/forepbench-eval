@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
  * Deterministically generates forepbench_eval/verified_manifest.json from the
- * authoritative TypeScript dataset verifier and HyperFormula grader.
+ * authoritative TypeScript dataset verifier and model-blind tier classifier.
  *
  * Pass --check in CI to assert zero drift.
  */
 import fs from "node:fs";
 import path from "node:path";
+import { classifyScoringTier } from "../dist/src/counterfactual.js";
 import { getSplitSha256, isVerifiedPair, loadSplit } from "../dist/src/dataset.js";
 import { gradeRepairWithPerturbations } from "../dist/src/perturbation.js";
 
@@ -24,7 +25,11 @@ function buildSplitEntry(split, filename) {
   const cases = loadSplit(DATA_DIR, split);
   const sha256 = getSplitSha256(DATA_DIR, split);
   const verifiedIds = [];
+  const scoringTiers = {};
   let perturbSensitiveCount = 0;
+  let fallbackEquivalentCount = 0;
+  let fallbackLookupCount = 0;
+  let fallbackNumericCount = 0;
 
   for (const tc of cases) {
     if (isVerifiedPair(tc)) {
@@ -32,6 +37,16 @@ function buildSplitEntry(split, filename) {
       const selfGrade = gradeRepairWithPerturbations(tc, tc.correct_formula);
       if ((selfGrade.perturbation?.referenceSensitiveVariants ?? 0) > 0) {
         perturbSensitiveCount++;
+      }
+      const cls = classifyScoringTier(tc);
+      scoringTiers[tc.id] = {
+        tier: cls.tier,
+        escape_kind: cls.escapeKind,
+      };
+      if (cls.tier === "fallback_equivalent") {
+        fallbackEquivalentCount++;
+        if (cls.escapeKind === "lookup") fallbackLookupCount++;
+        if (cls.escapeKind === "numeric") fallbackNumericCount++;
       }
     }
   }
@@ -43,12 +58,16 @@ function buildSplitEntry(split, filename) {
     verified_count: verifiedIds.length,
     excluded_ungradable_count: cases.length - verifiedIds.length,
     perturb_sensitive_count: perturbSensitiveCount,
+    fallback_equivalent_count: fallbackEquivalentCount,
+    fallback_lookup_count: fallbackLookupCount,
+    fallback_numeric_count: fallbackNumericCount,
     verified_ids: verifiedIds,
+    scoring_tiers: scoringTiers,
   };
 }
 
 const manifest = {
-  schema_version: 1,
+  schema_version: 2,
   upstream_repo: UPSTREAM_REPO,
   upstream_commit: UPSTREAM_COMMIT,
   upstream_base_url: `https://raw.githubusercontent.com/${UPSTREAM_REPO}/${UPSTREAM_COMMIT}/FoRepBench/dataset`,
@@ -74,7 +93,10 @@ if (CHECK_MODE) {
   fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
   fs.writeFileSync(OUT_PATH, rendered, "utf-8");
   console.log(
-    `Wrote ${OUT_PATH}: seed=${manifest.splits.seed.verified_count}/${manifest.splits.seed.total_raw}, ` +
-      `synthetic=${manifest.splits.synthetic.verified_count}/${manifest.splits.synthetic.total_raw} (HyperFormula ${HF_VERSION})`,
+    `Wrote ${OUT_PATH}: seed=${manifest.splits.seed.verified_count}/${manifest.splits.seed.total_raw} ` +
+      `(fallback_eq=${manifest.splits.seed.fallback_equivalent_count}), ` +
+      `synthetic=${manifest.splits.synthetic.verified_count}/${manifest.splits.synthetic.total_raw} ` +
+      `(fallback_eq=${manifest.splits.synthetic.fallback_equivalent_count}: ` +
+      `numeric=${manifest.splits.synthetic.fallback_numeric_count}, lookup=${manifest.splits.synthetic.fallback_lookup_count})`,
   );
 }

@@ -2,9 +2,11 @@
 
 Execution-based grader, counterfactual perturbation harness, and [Inspect AI](https://inspect.aisi.org.uk/) evaluation for the **HyperFormula-verified subset** of [FoRepBench](https://arxiv.org/abs/2508.11715) (KDD 2025 Workshop). Built from scratch on open-source [HyperFormula 3.5](https://hyperformula.handsontable.com/) and the pinned [FoRepBench dataset](https://github.com/microsoft/prose-benchmarks/tree/48b16515821e8b9d9964f1264678e998592161ef/FoRepBench/dataset); contains no proprietary Microsoft `Calc.ts` code.
 
-> **Scope note:** Covers the **605/677 clean HyperFormula-verifiable cases** (28/59 real MrExcel forum seeds + 577/618 synthetic cases; 70 cases using unsupported Excel functions such as `LET`, `LAMBDA`, `AGGREGATE`, or `XMATCH` are excluded via [`forepbench_eval/verified_manifest.json`](./forepbench_eval/verified_manifest.json), and 2 flawed synthetic ground-truth references — `synthetic-043` and `synthetic-110` — are excluded via `drop_known_broken()` citing [microsoft/prose-benchmarks#27](https://github.com/microsoft/prose-benchmarks/issues/27)). Scores are **not** directly comparable to the paper's proprietary Excel `Calc.ts` numbers. Because the combined split is ~95% synthetic, headline metrics report `seed` and `synthetic` accuracy separately alongside template-clustered `stderr`.
+> **Scope note:** The Inspect AI task (`forepbench_eval`) evaluates **591/677 clean HyperFormula 3.5-verifiable cases** (28/59 real MrExcel forum seeds + 563/618 synthetic cases; 70 cases requiring unsupported Excel functions such as `LET`, `LAMBDA`, `AGGREGATE`, or `XMATCH` are excluded via [`forepbench_eval/verified_manifest.json`](./forepbench_eval/verified_manifest.json), and 16 synthetic cases with model-blind verified ground-truth defects are excluded via `drop_known_broken()` citing [microsoft/prose-benchmarks#27](https://github.com/microsoft/prose-benchmarks/issues/27#issuecomment-8098649772)). Scores are **not** directly comparable to the paper's proprietary Excel `Calc.ts` numbers. Because the combined split is ~95% synthetic, headline metrics report `seed` and `synthetic` accuracy separately alongside template-clustered `stderr`, plus raw `static_exact` (paper-style exact match) and `can_execute`.
 
 ## Inspect AI Quickstart
+
+Requires Python `>= 3.11` (`uv`) and Node.js `>= 22.13` (used with `--permission` narrowed strictly to `forepbench_eval/_grader` and `node_modules`).
 
 ```bash
 uv sync --locked
@@ -33,9 +35,9 @@ OPENAI_API_KEY=... node dist/src/cli.js run --provider openai --model gpt-4.1 --
 OPENAI_API_KEY=... node dist/src/cli.js judge --provider openai --model gpt-4.1-mini --in results/custom_seed.jsonl
 ```
 
-## Results
+## Results (TypeScript CLI Strict-Static & Blind-Judge Audit)
 
-4 models across all **28 HyperFormula-verified real MrExcel seeds** (`sha256: 95adec20d879`) and **150 error-stratified verified synthetic cases** (`sha256: 7dc32841e8b2`) — 712 traced runs committed in [`results/`](./results/). Both the figure and compact summary below are auto-generated from `results/*.jsonl` (`node scripts/render-results.mjs`) and checked in CI:
+The chart and compact table below summarize the **TypeScript CLI audit** (`results/*.jsonl`, strict single-state + numeric perturbation + blind LLM judge across 28 real seeds and 150 error-stratified synthetic cases — separate from the 591-case Inspect AI `repair` evaluation with fallback-equivalence & lookup-escape grading; see [docs/AUDIT.md](./docs/AUDIT.md)). Both the figure and table are auto-generated from `results/*.jsonl` (`node scripts/render-results.mjs`) and checked in CI:
 
 <!-- RESULTS:START -->
 ![FoRepBench results chart](./assets/results.svg)
@@ -61,7 +63,8 @@ Full methodology caveats (same-family judge bias, perturbation coverage, unadjus
 
 ## Layout
 
-- [`forepbench_eval/`](./forepbench_eval/) — Inspect AI `@task` (`tasks.py`), SHA-256-verified dataset loader (`dataset.py`), isolated read-only Node/HyperFormula bridge (`grader_bridge.py`), counterfactual scorer (`scorer.py`), and static verified-ID manifest (`verified_manifest.json`).
+- [`forepbench_eval/`](./forepbench_eval/) — Inspect AI `@task` (`tasks.py`), SHA-256-verified dataset loader (`dataset.py`), isolated read-only Node/HyperFormula bridge (`grader_bridge.py`), dual-metric counterfactual scorer (`scorer.py`), and static verified-ID & scoring-tier manifest (`verified_manifest.json`).
+- [`src/counterfactual.ts`](./src/counterfactual.ts) — Hardened counterfactual grader: per-cell independent numeric perturbations (with negative denominators and blank-denominator escape), first/middle/last-row exact-match lookup perturbations, and precomputed `fallback_equivalent` tier with narrow sentinel validation.
 - [`src/grader.ts`](./src/grader.ts) — Single-cell scalar HyperFormula grader with workbook caching, float tolerance `1e-6`, `ungradable_reference` separation, and `error_masking_literal` checks.
 - [`src/perturbation.ts`](./src/perturbation.ts) — Cell/range reference extractor over reference and candidate formulas + `K = 3` deterministic affine workbook perturbations.
 - [`src/stats.ts`](./src/stats.ts) — Cohen's κ with seeded bootstrap CIs, Wilson intervals, cluster-level bootstrap CIs, and exact two-sided McNemar tests.
@@ -82,4 +85,4 @@ Full methodology caveats (same-family judge bias, perturbation coverage, unadjus
 }
 ```
 
-Harness code is MIT-licensed; HyperFormula runtime dependency is GPLv3.
+Harness source code in this repository is MIT-licensed. [HyperFormula](https://hyperformula.handsontable.com/) (`3.5.0`) is dual-licensed (GPLv3 / commercial), is **never vendored** in this repository, and is installed separately by users as an external runtime dependency via `npm ci --omit=dev --ignore-scripts` and invoked over a JSON stdin/stdout process boundary. Upstream FoRepBench dataset files are fetched at runtime from [`microsoft/prose-benchmarks`](https://github.com/microsoft/prose-benchmarks/tree/48b16515821e8b9d9964f1264678e998592161ef/FoRepBench/dataset) under its upstream repository license.

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * Compiles the MIT-licensed TypeScript grader worker subset (src/types.ts,
- * src/grader.ts, src/perturbation.ts, src/worker.ts) into forepbench_eval/_grader/
- * as clean, readable ESM JavaScript. HyperFormula stays external in node_modules.
+ * src/grader.ts, src/perturbation.ts, src/counterfactual.ts, src/worker.ts)
+ * into forepbench_eval/_grader/ as clean, readable ESM JavaScript.
+ * HyperFormula stays external in node_modules.
  *
  * Pass --check in CI to verify zero drift between src/ and forepbench_eval/_grader/.
  */
@@ -14,7 +15,7 @@ import path from "node:path";
 const ROOT = process.cwd();
 const OUT_DIR = path.join(ROOT, "forepbench_eval", "_grader");
 const CHECK_MODE = process.argv.includes("--check");
-const FILES = ["types.js", "grader.js", "perturbation.js", "worker.js"];
+const FILES = ["types.js", "grader.js", "perturbation.js", "counterfactual.js", "worker.js"];
 
 function compileInto(dir) {
   const tscBin = path.join(ROOT, "node_modules", ".bin", "tsc");
@@ -40,11 +41,11 @@ function compileInto(dir) {
       path.join(ROOT, "src", "types.ts"),
       path.join(ROOT, "src", "grader.ts"),
       path.join(ROOT, "src", "perturbation.ts"),
+      path.join(ROOT, "src", "counterfactual.ts"),
       path.join(ROOT, "src", "worker.ts"),
     ],
     { stdio: "inherit" },
   );
-  // Mark directory as ESM so Node imports work regardless of CWD
   fs.writeFileSync(
     path.join(dir, "package.json"),
     JSON.stringify({ type: "module" }, null, 2) + "\n",

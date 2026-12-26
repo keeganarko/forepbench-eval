@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { loadPredictionsStrict } from "../src/cli.js";
+import { gradeRepairHardened } from "../src/counterfactual.js";
 import { loadSplit, validateSplit } from "../src/dataset.js";
 import { gradeRepair, parseA1, prepareCase } from "../src/grader.js";
 import { extractReferencedCells, gradeRepairWithPerturbations } from "../src/perturbation.js";
@@ -247,5 +248,41 @@ describe("public FoRepBench dataset invariants (100% reference self-match)", () 
 
     const report = validateSplit(dataDir, syn);
     assert.ok(report.fullyVerifiedPairs >= 570);
+  });
+
+  it("enforces hardened counterfactual invariants (100% ref pass, 0% faulty pass) on all 591 clean cases", () => {
+    const dataDir = path.resolve(process.cwd(), "data");
+    const manifestPath = path.resolve(process.cwd(), "forepbench_eval", "verified_manifest.json");
+    if (!fs.existsSync(path.join(dataDir, "seed_data.json")) || !fs.existsSync(manifestPath)) return;
+
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8")) as {
+      splits: Record<
+        "seed" | "synthetic",
+        { verified_ids: string[]; scoring_tiers: Record<string, { tier: "strict" | "fallback_equivalent"; escape_kind: "none" | "numeric" | "lookup" }> }
+      >;
+    };
+    const knownBroken = new Set([
+      "synthetic-015", "synthetic-019", "synthetic-043", "synthetic-089",
+      "synthetic-110", "synthetic-240", "synthetic-244", "synthetic-364",
+      "synthetic-436", "synthetic-446", "synthetic-476", "synthetic-477",
+      "synthetic-504", "synthetic-560", "synthetic-565", "synthetic-572",
+    ]);
+
+    let checked = 0;
+    for (const split of ["seed", "synthetic"] as const) {
+      const vset = new Set(manifest.splits[split].verified_ids);
+      const tiers = manifest.splits[split].scoring_tiers;
+      for (const tc of loadSplit(dataDir, split)) {
+        if (!vset.has(tc.id) || knownBroken.has(tc.id)) continue;
+        checked++;
+        const t = tiers[tc.id]!;
+        const ov = { tier: t.tier, escapeKind: t.escape_kind };
+        const refRes = gradeRepairHardened(tc, tc.correct_formula, ov);
+        assert.equal(refRes.counterfactualMatch, true, `hardened ref self-match failed on ${tc.id}`);
+        const faultyRes = gradeRepairHardened(tc, tc.faulty_formula, ov);
+        assert.equal(faultyRes.counterfactualMatch, false, `faulty formula unexpectedly passed on ${tc.id}`);
+      }
+    }
+    assert.equal(checked, 591);
   });
 });

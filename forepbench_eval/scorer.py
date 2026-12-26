@@ -1,4 +1,4 @@
-"""Counterfactual execution scorer for FoRepBench."""
+"""Hardened counterfactual execution scorer for FoRepBench."""
 
 from __future__ import annotations
 
@@ -6,13 +6,12 @@ import re
 from typing import Any
 
 from inspect_ai.scorer import (
-    CORRECT,
-    INCORRECT,
     Score,
     Scorer,
     Target,
     accuracy,
     grouped,
+    mean,
     scorer,
     stderr,
 )
@@ -26,7 +25,7 @@ from forepbench_eval.grader_bridge import (
 )
 from forepbench_eval.prompts import extract_formula_from_response
 
-_EXCEL365_ONLY_FUNCS = frozenset(
+_UNSUPPORTED_HF_FUNCS = frozenset(
     {
         "AGGREGATE",
         "BYCOL",
@@ -47,9 +46,9 @@ _EXCEL365_ONLY_FUNCS = frozenset(
 _FUNC_NAME_RE = re.compile(r"\b([A-Z][A-Z0-9_.]+)\s*\(")
 
 
-def _detect_unsupported_excel365_funcs(formula: str) -> list[str]:
+def _detect_unsupported_hf_funcs(formula: str) -> list[str]:
     found = {m.group(1) for m in _FUNC_NAME_RE.finditer(formula.upper())}
-    return sorted(found & _EXCEL365_ONLY_FUNCS)
+    return sorted(found & _UNSUPPORTED_HF_FUNCS)
 
 
 def _extract_stop_reason(state: TaskState) -> str | None:
@@ -59,18 +58,60 @@ def _extract_stop_reason(state: TaskState) -> str | None:
     return None
 
 
+def _fail_score(
+    *,
+    answer: str,
+    explanation: str,
+    failure_category: str,
+    scoring_tier: str,
+    escape_kind: str,
+    stop_reason: str | None,
+) -> Score:
+    return Score(
+        value={"repair": 0.0, "static_exact": 0.0, "can_execute": 0.0},
+        answer=answer,
+        explanation=explanation,
+        metadata={
+            "scoring_tier": scoring_tier,
+            "escape_kind": escape_kind,
+            "syntax_valid": False,
+            "can_execute": False,
+            "single_state_match": False,
+            "strict_counterfactual_match": False,
+            "counterfactual_match": False,
+            "matched_via_fallback_equivalence": False,
+            "overturned_single_state": False,
+            "perturbation_tested": False,
+            "failure_category": failure_category,
+            "unsupported_excel365_functions": [],
+            "stop_reason": stop_reason,
+        },
+    )
+
+
 @scorer(
-    metrics=[
-        accuracy(),
-        grouped(accuracy(), "split", all=False),
-        stderr(cluster="cluster_id"),
-    ]
+    metrics={
+        "repair": [
+            accuracy(),
+            grouped(accuracy(), "split", all=False),
+            stderr(cluster="cluster_id"),
+        ],
+        "static_exact": [mean()],
+        "can_execute": [mean()],
+    }
 )
 def forepbench_scorer() -> Scorer:
     """Deterministic HyperFormula counterfactual execution scorer.
 
+    Reports three built-in epoch-safe metrics:
+    - `repair`: Primary hardened counterfactual repair accuracy (with per-split
+      seed vs. synthetic accuracy and template-clustered stderr).
+    - `static_exact`: Raw static-sheet exact match before counterfactuals
+      (closest to the original paper's Exact Match metric).
+    - `can_execute`: Fraction of repaired formulas executing without runtime error.
+
     Raises GraderInfrastructureError on grader malfunction rather than
-    converting infrastructure errors into INCORRECT (IEBP012).
+    converting infrastructure errors into a zero score (IEBP012).
     """
 
     async def score(state: TaskState, target: Target) -> Score:
@@ -80,74 +121,65 @@ def forepbench_scorer() -> Scorer:
                 f"Sample {state.sample_id} missing 'case_payload' in metadata."
             )
 
+        scoring_tier = str(state.metadata.get("scoring_tier") or "strict")
+        escape_kind = str(state.metadata.get("escape_kind") or "none")
         raw_completion = state.output.completion if state.output else ""
         stop_reason = _extract_stop_reason(state)
         candidate_formula = extract_formula_from_response(raw_completion)
 
         if not candidate_formula:
-            return Score(
-                value=INCORRECT,
+            return _fail_score(
                 answer="",
                 explanation="Model produced an empty or unextractable formula.",
-                metadata={
-                    "syntax_valid": False,
-                    "can_execute": False,
-                    "single_state_match": False,
-                    "counterfactual_match": False,
-                    "overturned_single_state": False,
-                    "perturbation_tested": False,
-                    "failure_category": "syntax_error",
-                    "unsupported_excel365_functions": [],
-                    "stop_reason": stop_reason,
-                },
+                failure_category="syntax_error",
+                scoring_tier=scoring_tier,
+                escape_kind=escape_kind,
+                stop_reason=stop_reason,
             )
 
         if len(candidate_formula) > MAX_FORMULA_LENGTH:
-            return Score(
-                value=INCORRECT,
+            return _fail_score(
                 answer=candidate_formula[:200],
                 explanation=f"Candidate formula exceeded {MAX_FORMULA_LENGTH} characters.",
-                metadata={
-                    "syntax_valid": False,
-                    "can_execute": False,
-                    "single_state_match": False,
-                    "counterfactual_match": False,
-                    "overturned_single_state": False,
-                    "perturbation_tested": False,
-                    "failure_category": "candidate_resource_limit",
-                    "unsupported_excel365_functions": [],
-                    "stop_reason": stop_reason,
-                },
+                failure_category="candidate_resource_limit",
+                scoring_tier=scoring_tier,
+                escape_kind=escape_kind,
+                stop_reason=stop_reason,
             )
 
         try:
-            result = await grade_formula_async(case_payload, candidate_formula)
+            result = await grade_formula_async(
+                case_payload,
+                candidate_formula,
+                scoring_tier=scoring_tier,
+                escape_kind=escape_kind,
+            )
         except GraderTimeoutError:
-            # Timeout attribution: retry candidate once, then run reference control.
-            # Only attribute timeout to the candidate if reference succeeds cleanly.
             try:
-                result = await grade_formula_async(case_payload, candidate_formula)
+                result = await grade_formula_async(
+                    case_payload,
+                    candidate_formula,
+                    scoring_tier=scoring_tier,
+                    escape_kind=escape_kind,
+                )
             except GraderTimeoutError as second_timeout:
-                control = await grade_formula_async(case_payload, target.text)
+                control = await grade_formula_async(
+                    case_payload,
+                    target.text,
+                    scoring_tier=scoring_tier,
+                    escape_kind=escape_kind,
+                )
                 if control.get("status") == "scorable" and control.get("counterfactualMatch"):
-                    return Score(
-                        value=INCORRECT,
+                    return _fail_score(
                         answer=candidate_formula,
                         explanation=(
                             "Candidate formula timed out twice in HyperFormula while the "
                             "reference control completed normally."
                         ),
-                        metadata={
-                            "syntax_valid": False,
-                            "can_execute": False,
-                            "single_state_match": False,
-                            "counterfactual_match": False,
-                            "overturned_single_state": False,
-                            "perturbation_tested": False,
-                            "failure_category": "candidate_resource_limit",
-                            "unsupported_excel365_functions": [],
-                            "stop_reason": stop_reason,
-                        },
+                        failure_category="candidate_resource_limit",
+                        scoring_tier=scoring_tier,
+                        escape_kind=escape_kind,
+                        stop_reason=stop_reason,
                     )
                 raise second_timeout
 
@@ -157,8 +189,11 @@ def forepbench_scorer() -> Scorer:
                 f"{result.get('ungradableReason')}"
             )
 
-        counterfactual_match = bool(result.get("counterfactualMatch"))
-        single_state_match = bool(result.get("executionMatch"))
+        repair_match = bool(result.get("counterfactualMatch"))
+        static_exact = bool(result.get("executionMatch"))
+        strict_cf_match = bool(result.get("strictCounterfactualMatch"))
+        can_execute = bool(result.get("canExecute"))
+        via_fallback_eq = bool(result.get("matchedViaFallbackEquivalence"))
         perturbation = result.get("perturbation") or {}
         overturned = bool(perturbation.get("overturnedSingleStateMatch", False))
         perturbation_tested = bool(perturbation.get("perturbationTested", False))
@@ -168,15 +203,21 @@ def forepbench_scorer() -> Scorer:
 
         unsupported_365: list[str] = []
         if cand_output.get("errorCode") == "#NAME?":
-            unsupported_365 = _detect_unsupported_excel365_funcs(candidate_formula)
+            unsupported_365 = _detect_unsupported_hf_funcs(candidate_formula)
             if unsupported_365:
                 failure_category = "unsupported_function"
 
         explanation_parts = [
+            f"tier={scoring_tier}",
             f"category={failure_category}",
             f"candidate={cand_output.get('display', '')!r}",
             f"reference={ref_output.get('display', '')!r}",
         ]
+        if via_fallback_eq:
+            explanation_parts.append(
+                f"fallback_equivalent_escaped="
+                f"{result.get('escapedVariantsMatched')}/{result.get('escapedVariantsTested')}"
+            )
         if overturned:
             explanation_parts.append(
                 f"overturned_on_perturbation="
@@ -184,17 +225,27 @@ def forepbench_scorer() -> Scorer:
                 f"{perturbation.get('perturbationsValidOnRef')}"
             )
         if unsupported_365:
-            explanation_parts.append(f"excel365_unsupported={','.join(unsupported_365)}")
+            explanation_parts.append(f"unsupported_hf={','.join(unsupported_365)}")
 
         return Score(
-            value=CORRECT if counterfactual_match else INCORRECT,
+            value={
+                "repair": 1.0 if repair_match else 0.0,
+                "static_exact": 1.0 if static_exact else 0.0,
+                "can_execute": 1.0 if can_execute else 0.0,
+            },
             answer=candidate_formula,
             explanation="; ".join(explanation_parts),
             metadata={
+                "scoring_tier": scoring_tier,
+                "escape_kind": escape_kind,
                 "syntax_valid": bool(result.get("syntaxValid")),
-                "can_execute": bool(result.get("canExecute")),
-                "single_state_match": single_state_match,
-                "counterfactual_match": counterfactual_match,
+                "can_execute": can_execute,
+                "single_state_match": static_exact,
+                "strict_counterfactual_match": strict_cf_match,
+                "counterfactual_match": repair_match,
+                "matched_via_fallback_equivalence": via_fallback_eq,
+                "escaped_variants_tested": int(result.get("escapedVariantsTested", 0)),
+                "escaped_variants_matched": int(result.get("escapedVariantsMatched", 0)),
                 "overturned_single_state": overturned,
                 "perturbation_tested": perturbation_tested,
                 "failure_category": failure_category,

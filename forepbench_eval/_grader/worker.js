@@ -5,9 +5,10 @@
  * - Parses Excel formula strings strictly as data via HyperFormula's Chevrotain
  *   spreadsheet parser (zero JS eval/Function, zero shell/child_process, zero fs/net).
  * - Invoked by Python with fixed argv, shell=False, minimal environment (no API keys),
- *   --max-old-space-size=512, and Node --permission read-only access to the repo root.
+ *   --max-old-space-size=512, and Node --permission read-only access narrowed strictly
+ *   to forepbench_eval/_grader and node_modules.
  */
-import { gradeRepairWithPerturbations } from "./perturbation.js";
+import { gradeRepairHardened, } from "./counterfactual.js";
 const MAX_STDIN_BYTES = 512 * 1024;
 const MAX_FORMULA_LENGTH = 4096;
 async function readStdinBounded(limitBytes) {
@@ -35,7 +36,10 @@ async function main() {
     if (req.candidateFormula.length > MAX_FORMULA_LENGTH) {
         throw new Error(`Candidate formula exceeds ${MAX_FORMULA_LENGTH} characters.`);
     }
-    const result = gradeRepairWithPerturbations(req.testCase, req.candidateFormula);
+    const tierOverride = req.scoringTier && req.escapeKind
+        ? { tier: req.scoringTier, escapeKind: req.escapeKind }
+        : undefined;
+    const result = gradeRepairHardened(req.testCase, req.candidateFormula, tierOverride);
     process.stdout.write(JSON.stringify({ ok: true, result }) + "\n");
 }
 main().catch((err) => {

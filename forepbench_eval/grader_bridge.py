@@ -2,13 +2,14 @@
 
 Security boundary:
 - Model-produced Excel formulas are NEVER executed as JavaScript or shell commands.
-- The Node worker passes formula strings strictly as data into HyperFormula's
-  Chevrotain spreadsheet parser with bounded sheet dimensions (maxRows=5000,
-  maxColumns=250) and bounded heap (--max-old-space-size=512).
-- Subprocesses are launched with a fixed constant argv (shell=False), a minimal
-  sanitized environment (no API keys, no NODE_OPTIONS), JSON over stdin, and
-  Node's --permission read-only sandbox restricted to the repository root on
-  Node >= 22.13.
+- The Node worker parses formula strings strictly as spreadsheet data via
+  HyperFormula's Chevrotain parser with bounded sheet dimensions (maxRows=5000,
+  maxColumns=250) and V8 heap limit (--max-old-space-size=512).
+- Subprocesses use fixed constant argv (shell=False), a minimal sanitized
+  environment (no API keys, no NODE_OPTIONS), JSON over stdin, bounded stdout/stderr
+  reading (1 MiB cap), guaranteed child reaping on timeout/cancellation, and Node's
+  --permission read-only model restricted strictly to forepbench_eval/_grader and
+  node_modules (blocking access to .env, .git, and parent repo files).
 """
 
 from __future__ import annotations
@@ -25,8 +26,10 @@ from typing import Any
 from inspect_ai.util import concurrency
 
 MAX_FORMULA_LENGTH = 4096
+MAX_OUTPUT_BYTES = 1024 * 1024
 DEFAULT_TIMEOUT_SEC = 10.0
 DEFAULT_CONCURRENCY = 8
+MIN_NODE_VERSION = (22, 13, 0)
 
 _NODE_VERSION_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)")
 
@@ -39,12 +42,25 @@ class GraderTimeoutError(GraderInfrastructureError):
     """Raised when a single HyperFormula grading subprocess exceeds timeout_sec."""
 
 
-def _repo_root() -> Path:
-    return Path(__file__).resolve().parent.parent
+def _grader_dir() -> Path:
+    return Path(__file__).resolve().parent / "_grader"
 
 
 def _worker_path() -> Path:
-    return Path(__file__).resolve().parent / "_grader" / "worker.js"
+    return _grader_dir() / "worker.js"
+
+
+def _node_modules_dir() -> Path:
+    """Resolve node_modules containing hyperformula (supports editable & installed layouts)."""
+    pkg_parent = Path(__file__).resolve().parent.parent
+    candidates = [
+        pkg_parent / "node_modules",
+        Path.cwd() / "node_modules",
+    ]
+    for cand in candidates:
+        if (cand / "hyperformula" / "package.json").is_file():
+            return cand.resolve()
+    return (pkg_parent / "node_modules").resolve()
 
 
 def _minimal_env(node_bin: str) -> dict[str, str]:
@@ -57,12 +73,12 @@ def _minimal_env(node_bin: str) -> dict[str, str]:
 
 
 @lru_cache(maxsize=1)
-def resolve_node_runtime() -> tuple[str, tuple[int, int, int]]:
-    """Locate Node.js >= 20 and verify HyperFormula runtime dependencies exist."""
+def resolve_node_runtime() -> tuple[str, tuple[int, int, int], Path]:
+    """Locate Node.js >= 22.13 and verify HyperFormula runtime dependencies exist."""
     node_bin = shutil.which("node")
     if not node_bin:
         raise GraderInfrastructureError(
-            "Node.js (>= 20) is required to run the HyperFormula grader. "
+            "Node.js (>= 22.13) is required to run the HyperFormula grader. "
             "Install Node.js and run: npm ci --omit=dev --ignore-scripts"
         )
 
@@ -84,9 +100,10 @@ def resolve_node_runtime() -> tuple[str, tuple[int, int, int]]:
             f"Could not parse Node.js version string: {proc.stdout.strip()!r}"
         )
     version = (int(match.group(1)), int(match.group(2)), int(match.group(3)))
-    if version < (20, 0, 0):
+    if version < MIN_NODE_VERSION:
         raise GraderInfrastructureError(
-            f"Node.js >= 20 is required (found v{version[0]}.{version[1]}.{version[2]})."
+            f"Node.js >= {MIN_NODE_VERSION[0]}.{MIN_NODE_VERSION[1]} is required for "
+            f"--permission isolation (found v{version[0]}.{version[1]}.{version[2]})."
         )
 
     worker = _worker_path()
@@ -95,7 +112,8 @@ def resolve_node_runtime() -> tuple[str, tuple[int, int, int]]:
             f"Missing compiled grader worker at {worker}. Run: npm run build-worker"
         )
 
-    hf_pkg = _repo_root() / "node_modules" / "hyperformula" / "package.json"
+    nm_dir = _node_modules_dir()
+    hf_pkg = nm_dir / "hyperformula" / "package.json"
     if not hf_pkg.is_file():
         raise GraderInfrastructureError(
             f"HyperFormula runtime not found at {hf_pkg}. "
@@ -103,24 +121,46 @@ def resolve_node_runtime() -> tuple[str, tuple[int, int, int]]:
             "npm ci --omit=dev --ignore-scripts"
         )
 
-    return node_bin, version
+    return node_bin, version, nm_dir
 
 
-def _build_worker_argv(node_bin: str, version: tuple[int, int, int]) -> list[str]:
-    argv = [node_bin, "--max-old-space-size=512"]
-    if version >= (22, 13, 0):
-        argv.extend(["--permission", f"--allow-fs-read={_repo_root()}"])
-    argv.append(str(_worker_path()))
-    return argv
+def _build_worker_argv(node_bin: str, nm_dir: Path) -> list[str]:
+    """Build restricted Node argv allowing read-only access ONLY to _grader and node_modules."""
+    return [
+        node_bin,
+        "--max-old-space-size=512",
+        "--permission",
+        f"--allow-fs-read={_grader_dir().resolve()}",
+        f"--allow-fs-read={nm_dir.resolve()}",
+        str(_worker_path().resolve()),
+    ]
+
+
+async def _read_stream_bounded(
+    stream: asyncio.StreamReader | None,
+    limit: int,
+    label: str,
+) -> bytes:
+    if stream is None:
+        return b""
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = await stream.read(65536)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > limit:
+            raise GraderInfrastructureError(
+                f"HyperFormula worker {label} exceeded {limit} bytes."
+            )
+        chunks.append(chunk)
+    return b"".join(chunks)
 
 
 def verify_grader_runtime() -> None:
-    """Run a fast preflight smoke check on one synthetic formula pair.
-
-    Fails fast at task construction (before any model API calls) if Node.js
-    or HyperFormula is missing or broken.
-    """
-    node_bin, version = resolve_node_runtime()
+    """Run a fast preflight smoke check on one synthetic formula pair."""
+    node_bin, _version, nm_dir = resolve_node_runtime()
     smoke_payload = json.dumps(
         {
             "testCase": {
@@ -147,11 +187,13 @@ def verify_grader_runtime() -> None:
                 "explanation": None,
             },
             "candidateFormula": "=A1*B1",
+            "scoringTier": "strict",
+            "escapeKind": "none",
         }
     ).encode("utf-8")
 
     proc = subprocess.run(
-        _build_worker_argv(node_bin, version),
+        _build_worker_argv(node_bin, nm_dir),
         input=smoke_payload,
         capture_output=True,
         env=_minimal_env(node_bin),
@@ -172,44 +214,62 @@ async def grade_formula_async(
     test_case: dict[str, Any],
     candidate_formula: str,
     *,
+    scoring_tier: str | None = None,
+    escape_kind: str | None = None,
     timeout_sec: float = DEFAULT_TIMEOUT_SEC,
+    max_output_bytes: int = MAX_OUTPUT_BYTES,
 ) -> dict[str, Any]:
     """Grade one candidate Excel formula via an isolated one-shot Node worker."""
-    node_bin, version = resolve_node_runtime()
-    payload = json.dumps(
-        {
-            "testCase": test_case,
-            "candidateFormula": candidate_formula,
-        },
-        separators=(",", ":"),
-    ).encode("utf-8")
+    node_bin, _version, nm_dir = resolve_node_runtime()
+    req_obj: dict[str, Any] = {
+        "testCase": test_case,
+        "candidateFormula": candidate_formula,
+    }
+    if scoring_tier and escape_kind:
+        req_obj["scoringTier"] = scoring_tier
+        req_obj["escapeKind"] = escape_kind
+    payload = json.dumps(req_obj, separators=(",", ":")).encode("utf-8")
 
     async with concurrency("forepbench_hyperformula", DEFAULT_CONCURRENCY):
         proc = await asyncio.create_subprocess_exec(
-            *_build_worker_argv(node_bin, version),
+            *_build_worker_argv(node_bin, nm_dir),
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             env=_minimal_env(node_bin),
         )
         try:
-            stdout_bytes, stderr_bytes = await asyncio.wait_for(
-                proc.communicate(payload),
+            async def _communicate_bounded() -> tuple[bytes, bytes, int]:
+                assert proc.stdin is not None
+                proc.stdin.write(payload)
+                await proc.stdin.drain()
+                proc.stdin.close()
+                stdout_b, stderr_b = await asyncio.gather(
+                    _read_stream_bounded(proc.stdout, max_output_bytes, "stdout"),
+                    _read_stream_bounded(proc.stderr, max_output_bytes, "stderr"),
+                )
+                rc = await proc.wait()
+                return stdout_b, stderr_b, rc
+
+            stdout_bytes, stderr_bytes, returncode = await asyncio.wait_for(
+                _communicate_bounded(),
                 timeout=timeout_sec,
             )
         except TimeoutError as exc:
-            proc.kill()
-            await proc.wait()
             raise GraderTimeoutError(
                 f"HyperFormula worker timed out after {timeout_sec:.1f}s for {test_case.get('id')}"
             ) from exc
+        finally:
+            if proc.returncode is None:
+                proc.kill()
+                await proc.wait()
 
     stdout_text = stdout_bytes.decode("utf-8", errors="replace").strip()
     stderr_text = stderr_bytes.decode("utf-8", errors="replace").strip()
 
-    if proc.returncode != 0:
+    if returncode != 0:
         raise GraderInfrastructureError(
-            f"HyperFormula worker failed (exit {proc.returncode}) for {test_case.get('id')}: "
+            f"HyperFormula worker failed (exit {returncode}) for {test_case.get('id')}: "
             f"{stderr_text or stdout_text}"
         )
 

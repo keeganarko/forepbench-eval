@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "upstream_repo": "microsoft/prose-benchmarks",
   "upstream_commit": "48b16515821e8b9d9964f1264678e998592161ef",
   "upstream_base_url": "https://raw.githubusercontent.com/microsoft/prose-benchmarks/48b16515821e8b9d9964f1264678e998592161ef/FoRepBench/dataset",
@@ -12,6 +12,9 @@
       "verified_count": 28,
       "excluded_ungradable_count": 31,
       "perturb_sensitive_count": 13,
+      "fallback_equivalent_count": 3,
+      "fallback_lookup_count": 1,
+      "fallback_numeric_count": 2,
       "verified_ids": [
         "seed-000",
         "seed-002",
@@ -41,7 +44,121 @@
         "seed-055",
         "seed-056",
         "seed-057"
-      ]
+      ],
+      "scoring_tiers": {
+        "seed-000": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-002": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-003": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-004": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-008": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-011": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-015": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "seed-016": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-017": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-020": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-024": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-025": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-026": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-028": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-031": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-033": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-034": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-036": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-037": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-040": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-042": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "seed-043": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "seed-047": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-048": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-053": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-055": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-056": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "seed-057": {
+          "tier": "strict",
+          "escape_kind": "none"
+        }
+      }
     },
     "synthetic": {
       "filename": "FoRepBenchmarks.json",
@@ -50,6 +167,9 @@
       "verified_count": 579,
       "excluded_ungradable_count": 39,
       "perturb_sensitive_count": 466,
+      "fallback_equivalent_count": 229,
+      "fallback_lookup_count": 54,
+      "fallback_numeric_count": 175,
       "verified_ids": [
         "synthetic-000",
         "synthetic-002",
@@ -630,7 +750,2325 @@
         "synthetic-615",
         "synthetic-616",
         "synthetic-617"
-      ]
+      ],
+      "scoring_tiers": {
+        "synthetic-000": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-002": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-004": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-007": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-008": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-009": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-010": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-011": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-012": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-013": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-014": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-015": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-016": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-017": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-018": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-019": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-020": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-021": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-022": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-023": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-024": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-025": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-026": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-027": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-028": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-029": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-030": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-031": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-032": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-033": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-034": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-035": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-036": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-037": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-038": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-039": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-040": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-041": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-042": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-043": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-044": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-045": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-046": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-047": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-048": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-049": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-050": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-051": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-052": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-053": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-054": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-055": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-057": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-058": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-059": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-060": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-061": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-062": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-063": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-064": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-065": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-066": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-067": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-068": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-069": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-071": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-074": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-075": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-076": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-077": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-078": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-079": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-080": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-081": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-082": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-083": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-084": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-085": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-086": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-087": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-088": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-089": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-090": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-091": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-092": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-093": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-094": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-095": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-096": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-097": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-098": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-099": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-100": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-101": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-102": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-103": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-104": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-105": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-106": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-107": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-108": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-109": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-110": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-111": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-112": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-113": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-114": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-115": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-116": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-117": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-118": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-119": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-120": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-121": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-122": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-123": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-124": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-125": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-127": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-128": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-129": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-130": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-131": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-132": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-133": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-134": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-135": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-136": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-137": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-138": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-139": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-140": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-141": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-142": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-143": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-144": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-145": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-146": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-147": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-148": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-149": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-150": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-151": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-152": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-153": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-154": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-155": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-156": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-157": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-158": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-159": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-160": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-161": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-162": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-163": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-164": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-165": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-166": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-167": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-168": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-169": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-170": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-171": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-172": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-173": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-174": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-175": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-176": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-177": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-178": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-180": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-181": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-183": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-185": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-186": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-187": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-188": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-189": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-190": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-191": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-192": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-193": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-194": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-195": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-196": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-197": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-198": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-199": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-200": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-201": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-202": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-203": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-204": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-205": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-206": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-207": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-208": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-209": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-210": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-211": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-212": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-213": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-214": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-215": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-216": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-217": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-218": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-219": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-220": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-221": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-222": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-223": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-224": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-225": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-226": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-227": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-228": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-229": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-230": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-231": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-232": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-233": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-235": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-237": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-238": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-239": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-240": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-242": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-243": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-244": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-245": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-247": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-248": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-249": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-250": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-251": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-252": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-253": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-254": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-255": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-256": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-257": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-258": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-259": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-260": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-261": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-262": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-263": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-265": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-266": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-267": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-268": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-269": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-270": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-271": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-272": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-273": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-274": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-275": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-276": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-277": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-279": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-280": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-281": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-282": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-283": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-284": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-285": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-286": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-287": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-288": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-289": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-290": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-291": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-292": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-293": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-294": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-295": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-296": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-297": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-298": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-299": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-300": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-301": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-302": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-303": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-304": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-305": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-306": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-307": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-308": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-309": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-311": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-312": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-313": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-314": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-315": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-316": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-317": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-318": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-319": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-320": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-321": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-322": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-323": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-325": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-326": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-327": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-328": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-329": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-330": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-331": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-332": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-333": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-334": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-335": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-336": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-337": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-338": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-339": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-340": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-341": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-342": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-343": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-344": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-345": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-346": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-347": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-348": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-349": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-350": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-351": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-352": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-353": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-354": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-355": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-356": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-357": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-359": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-361": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-362": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-363": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-364": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-365": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-366": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-367": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-368": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-369": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-370": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-371": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-372": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-373": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-374": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-375": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-376": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-377": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-379": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-380": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-381": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-382": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-383": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-384": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-385": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-386": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-387": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-388": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-389": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-390": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-391": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-392": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-393": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-394": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-395": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-396": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-397": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-398": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-400": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-401": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-402": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-403": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-404": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-405": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-406": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-407": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-408": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-409": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-410": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-411": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-412": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-413": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-414": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-415": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-416": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-418": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-420": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-421": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-422": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-423": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-424": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-425": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-426": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-427": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-428": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-429": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-430": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-431": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-432": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-433": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-435": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-436": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-437": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-438": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-439": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-440": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-441": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-442": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-443": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-444": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-446": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-448": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-449": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-450": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-451": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-452": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-453": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-454": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-455": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-456": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-457": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-458": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-459": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-460": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-461": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-462": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-463": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-464": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-465": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-466": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-467": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-468": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-469": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-470": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-471": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-472": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-473": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-474": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-476": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-477": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-478": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-479": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-480": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-481": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-482": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-484": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-485": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-486": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-487": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-488": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-489": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-490": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-491": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-493": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-494": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-497": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-498": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-499": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-500": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-501": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-502": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-503": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-504": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-505": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-506": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-507": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-508": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-509": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-510": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-512": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-513": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-514": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-515": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-516": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-517": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-518": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-519": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-520": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-521": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-522": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-523": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-524": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-525": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-526": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-527": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-528": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-529": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-530": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-531": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-532": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-533": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-534": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-535": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-536": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-537": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-538": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-539": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-540": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-541": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-542": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-543": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-544": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-545": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-546": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-548": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-549": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-550": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-551": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-552": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-553": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-554": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-555": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-556": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-558": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-559": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-560": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-561": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-562": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-563": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-564": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-565": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-566": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-567": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "lookup"
+        },
+        "synthetic-568": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-569": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-570": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-571": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-572": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-574": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-575": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-576": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-577": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-578": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-579": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-580": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-581": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-583": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-584": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-585": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-586": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-587": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-588": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-589": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-590": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-591": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-592": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-593": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-594": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-595": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-596": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-597": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-598": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-599": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-600": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-601": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-602": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-603": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-604": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-605": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-606": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-607": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-608": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-609": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-610": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-611": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-612": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-613": {
+          "tier": "strict",
+          "escape_kind": "none"
+        },
+        "synthetic-614": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-615": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-616": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        },
+        "synthetic-617": {
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
+        }
+      }
     }
   }
 }

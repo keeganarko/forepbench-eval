@@ -22,9 +22,31 @@ ConcreteSplit = Literal["seed", "synthetic"]
 _HEADER_CELL_RE = re.compile(r"^[A-Z]+1$", re.IGNORECASE)
 _DOWNLOAD_TIMEOUT_SEC = 30
 
+_UPSTREAM_ISSUE_ROOT = "https://github.com/microsoft/prose-benchmarks/issues/27"
+_UPSTREAM_AUDIT_COMMENT = (
+    "https://github.com/microsoft/prose-benchmarks/issues/27#issuecomment-8098649772"
+)
+
+# Model-blind audit exclusions of provably defective synthetic ground-truth references
+# (4 prompt-fallback contradictions, 8 prompt-contradicting lookup swaps, 4 algebraic/structural
+# bugs). Every entry links its public upstream report (IEBP009).
 KNOWN_BROKEN: dict[str, str] = {
-    "synthetic-043": "https://github.com/microsoft/prose-benchmarks/issues/27",
-    "synthetic-110": "https://github.com/microsoft/prose-benchmarks/issues/27",
+    "synthetic-015": _UPSTREAM_AUDIT_COMMENT,
+    "synthetic-019": _UPSTREAM_AUDIT_COMMENT,
+    "synthetic-043": _UPSTREAM_ISSUE_ROOT,
+    "synthetic-089": _UPSTREAM_AUDIT_COMMENT,
+    "synthetic-110": _UPSTREAM_ISSUE_ROOT,
+    "synthetic-240": _UPSTREAM_AUDIT_COMMENT,
+    "synthetic-244": _UPSTREAM_AUDIT_COMMENT,
+    "synthetic-364": _UPSTREAM_AUDIT_COMMENT,
+    "synthetic-436": _UPSTREAM_AUDIT_COMMENT,
+    "synthetic-446": _UPSTREAM_AUDIT_COMMENT,
+    "synthetic-476": _UPSTREAM_AUDIT_COMMENT,
+    "synthetic-477": _UPSTREAM_AUDIT_COMMENT,
+    "synthetic-504": _UPSTREAM_AUDIT_COMMENT,
+    "synthetic-560": _UPSTREAM_AUDIT_COMMENT,
+    "synthetic-565": _UPSTREAM_AUDIT_COMMENT,
+    "synthetic-572": _UPSTREAM_AUDIT_COMMENT,
 }
 
 
@@ -38,7 +60,7 @@ def drop_known_broken(
 
 
 def load_verified_manifest() -> dict[str, Any]:
-    """Load the static verified-ID manifest checked into forepbench_eval/."""
+    """Load the static verified-ID and scoring-tier manifest checked into forepbench_eval/."""
     text = (
         importlib.resources.files("forepbench_eval")
         .joinpath("verified_manifest.json")
@@ -74,7 +96,7 @@ def _download_pinned_split(url: str, dest: Path, expected_sha256: str) -> bytes:
     dest.parent.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "forepbench-eval/0.2.0"},
+        headers={"User-Agent": "forepbench-eval/0.3.0"},
     )
     with urllib.request.urlopen(req, timeout=_DOWNLOAD_TIMEOUT_SEC) as resp:
         if getattr(resp, "status", 200) != 200:
@@ -99,14 +121,7 @@ def load_raw_split_rows(
     *,
     cache_dir: Path | None = None,
 ) -> list[dict[str, Any]]:
-    """Load and SHA-256-verify a raw upstream FoRepBench JSON split.
-
-    Lookup order:
-    1. Verified file in cache_dir (or INSPECT_EVALS_CACHE_DIR / user_cache_dir).
-    2. Verified file in repo-local data/ directory (if present and hash-matched).
-    3. Download from pinned microsoft/prose-benchmarks commit SHA, verify SHA-256,
-       and persist atomically to cache_dir.
-    """
+    """Load and SHA-256-verify a raw upstream FoRepBench JSON split."""
     mf = manifest if manifest is not None else load_verified_manifest()
     split_info = mf["splits"][split]
     filename: str = split_info["filename"]
@@ -133,12 +148,7 @@ def load_raw_split_rows(
 
 
 def derive_cluster_id(split: ConcreteSplit, row: dict[str, Any], idx: int) -> str:
-    """Compute canonical cluster ID matching src/dataset.ts exactly.
-
-    - Real MrExcel seeds are independent singletons (`seed-000`, ...).
-    - Synthetic cases are clustered by sorted runtime errors + row-1 header signature
-      so clustered standard errors account for template reuse.
-    """
+    """Compute canonical cluster ID matching src/dataset.ts exactly."""
     if split == "seed":
         return f"seed-{idx:03d}"
 
@@ -157,7 +167,6 @@ def derive_cluster_id(split: ConcreteSplit, row: dict[str, Any], idx: int) -> st
         for ref, cell in first_sheet_cells.items()
         if _HEADER_CELL_RE.match(ref)
     ]
-    # Matches JS Array.prototype.sort(([a], [b]) => a.localeCompare(b)) on ASCII cell refs
     header_items.sort(key=lambda pair: pair[0].lower())
     headers = "|".join(
         str((cell or {}).get("v") if (cell or {}).get("v") is not None else "").lower().strip()
@@ -205,13 +214,18 @@ def load_forepbench_dataset(
 
     samples: list[Sample] = []
     for concrete in splits_to_load:
-        verified_set = set(manifest["splits"][concrete]["verified_ids"])
+        split_meta = manifest["splits"][concrete]
+        verified_set = set(split_meta["verified_ids"])
+        scoring_tiers: dict[str, dict[str, str]] = split_meta.get("scoring_tiers", {})
         raw_rows = load_raw_split_rows(concrete, manifest, cache_dir=cache_dir)
         for idx, row in enumerate(raw_rows):
             case_id = f"{concrete}-{idx:03d}"
             if case_id not in verified_set:
                 continue
             record = build_case_record(concrete, row, idx)
+            tier_info = scoring_tiers.get(
+                case_id, {"tier": "strict", "escape_kind": "none"}
+            )
             samples.append(
                 Sample(
                     id=record["id"],
@@ -225,6 +239,8 @@ def load_forepbench_dataset(
                         "faulty_formula": record["faulty_formula"],
                         "faulty_formula_cell_location": record["faulty_formula_cell_location"],
                         "utterance": record["utterance"],
+                        "scoring_tier": tier_info["tier"],
+                        "escape_kind": tier_info["escape_kind"],
                         "case_payload": record,
                     },
                 )

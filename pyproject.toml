@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "forepbench-eval"
-version = "0.2.0"
-description = "Inspect AI evaluation for FoRepBench (HyperFormula-verified subset with counterfactual execution grading)."
+version = "0.3.0"
+description = "Inspect AI evaluation for FoRepBench (HyperFormula-verified subset with hardened counterfactual grading)."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
