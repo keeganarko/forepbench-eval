@@ -1,6 +1,19 @@
 # Audit Notes & Methodology Caveats
 
-Detailed methodological disclosures, dataset coverage metrics, and case-level failure analyses for the 712 committed runs in [`results/`](../results/) (recorded 2026-12-25 using each provider's live `/v1/models` IDs: `gpt-4.1`, `gpt-4.1-mini`, `claude-sonnet-5-6`, `gemini-3.5-flash`).
+Detailed methodological disclosures, full leaderboard metrics (with 95% cluster bootstrap CIs and judge FP/FN counts), dataset coverage metrics, and case-level failure analyses for the 712 committed runs in [`results/`](../results/) (recorded 2026-12-25 using each provider's live `/v1/models` IDs: `gpt-4.1`, `gpt-4.1-mini`, `claude-sonnet-5-6`, `gemini-3.5-flash`).
+
+## 0. Full Leaderboard Metrics
+
+| Model | Split | Syntax | Can Exec | Single-State | Counterfactual | 95% Cluster CI | Overturned | Judge κ (95% CI) | Judge FP/FN |
+|---|---|---:|---:|---:|---:|---|---:|---|---:|
+| `gemini-3.5-flash` | `seed` (n=28) | 100.0% | 89.3% | **57.1%** (16/28) | **53.6%** (15/28) | 35.7–71.4% | 1 | 0.407 (0.103–0.714) | 7 / 1 |
+| `claude-sonnet-5-6` | `seed` (n=28) | 96.4% | 78.6% | 53.6% (15/28) | 50.0% (14/28) | 32.1–67.9% | 1 | 0.143 (-0.138–0.448) | 10 / 2 |
+| `gpt-4.1` | `seed` (n=28) | 100.0% | 75.0% | 46.4% (13/28) | 42.9% (12/28) | 25.0–60.7% | 1 | 0.340 (0.125–0.632) | 10 / 0 |
+| `gpt-4.1-mini` | `seed` (n=28) | 96.4% | 75.0% | 46.4% (13/28) | 42.9% (12/28) | 25.0–60.7% | 1 | 0.267 (0.000–0.571) | 10 / 1 |
+| `gpt-4.1` | `synthetic` (n=150) | 100.0% | 98.0% | **67.3%** (101/150) | **66.0%** (99/150) | 56.8–75.0% | 2 | 0.396 (0.235–0.551) | 28 / 9 |
+| `claude-sonnet-5-6` | `synthetic` (n=150) | 100.0% | 100.0% | 61.3% (92/150) | 60.7% (91/150) | 51.5–70.1% | 1 | 0.338 (0.186–0.483) | 37 / 6 |
+| `gemini-3.5-flash` | `synthetic` (n=150) | 100.0% | 100.0% | 58.0% (87/150) | 57.3% (86/150) | 48.9–66.0% | 1 | 0.474 (0.324–0.611) | 29 / 8 |
+| `gpt-4.1-mini` | `synthetic` (n=150) | 100.0% | 98.7% | 54.0% (81/150) | 53.3% (80/150) | 44.1–63.0% | 1 | 0.419 (0.293–0.550) | 39 / 3 |
 
 ## 1. Methodological Disclosures
 

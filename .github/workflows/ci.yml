@@ -15,3 +15,4 @@ jobs:
       - run: npm run validate
       - run: node dist/src/cli.js audit --file results/gpt-4.1_synthetic.jsonl
       - run: node dist/src/cli.js compare --a results/gpt-4.1_synthetic.jsonl --b results/gpt-4.1-mini_synthetic.jsonl
+      - run: node scripts/render-results.mjs --check
