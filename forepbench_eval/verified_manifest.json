@@ -12,9 +12,9 @@
       "verified_count": 28,
       "excluded_ungradable_count": 31,
       "perturb_sensitive_count": 13,
-      "fallback_equivalent_count": 3,
+      "fallback_equivalent_count": 2,
       "fallback_lookup_count": 1,
-      "fallback_numeric_count": 2,
+      "fallback_numeric_count": 1,
       "verified_ids": [
         "seed-000",
         "seed-002",
@@ -131,8 +131,8 @@
           "escape_kind": "lookup"
         },
         "seed-043": {
-          "tier": "fallback_equivalent",
-          "escape_kind": "numeric"
+          "tier": "strict",
+          "escape_kind": "none"
         },
         "seed-047": {
           "tier": "strict",
@@ -167,9 +167,9 @@
       "verified_count": 579,
       "excluded_ungradable_count": 39,
       "perturb_sensitive_count": 466,
-      "fallback_equivalent_count": 229,
+      "fallback_equivalent_count": 230,
       "fallback_lookup_count": 54,
-      "fallback_numeric_count": 175,
+      "fallback_numeric_count": 176,
       "verified_ids": [
         "synthetic-000",
         "synthetic-002",
@@ -2269,8 +2269,8 @@
           "escape_kind": "none"
         },
         "synthetic-403": {
-          "tier": "strict",
-          "escape_kind": "none"
+          "tier": "fallback_equivalent",
+          "escape_kind": "numeric"
         },
         "synthetic-404": {
           "tier": "fallback_equivalent",

@@ -29,6 +29,7 @@ jobs:
       - name: Install and verify TypeScript grader
         run: |
           npm ci --ignore-scripts
+          npm audit --audit-level=high
           npm run fetch-data
           npm run typecheck
           npm test
@@ -41,14 +42,18 @@ jobs:
 
       - name: Verify Python Inspect AI package
         run: |
-          uv sync --locked --group dev
+          uv sync --locked --group dev --extra providers
           uv run ruff check
           uv run mypy
           uv run pytest -v
-          uvx inspect-evals-lint --preset single-eval --task forepbench_eval/tasks.py --ignore IEFS005
+          uvx inspect-evals-lint==0.13.0 --preset single-eval --task forepbench_eval/tasks.py --ignore IEFS005
 
-      - name: Clean-user Inspect eval smoke test (omit dev npm deps)
+      - name: Clean-user Inspect eval smoke test (fresh download + omit dev npm deps)
         run: |
-          rm -rf node_modules dist
+          rm -rf node_modules dist data
           npm ci --omit=dev --ignore-scripts
-          uv run inspect eval forepbench_eval/tasks.py -T split=seed --limit 3 --model mockllm/model --display none
+          SMOKE_CACHE=$(mktemp -d)
+          SMOKE_LOGS=$(mktemp -d)
+          INSPECT_EVALS_CACHE_DIR="$SMOKE_CACHE" uv run inspect eval forepbench_eval/tasks.py -T split=seed --limit 3 --model mockllm/model --display none --log-dir "$SMOKE_LOGS"
+          INSPECT_EVALS_CACHE_DIR="$SMOKE_CACHE" uv run inspect eval forepbench_eval/forepbench -T split=seed --limit 2 --model mockllm/model --display none --log-dir "$SMOKE_LOGS"
+          uv run python -c "import glob, sys; from inspect_ai.log import read_eval_log; logs = [read_eval_log(p) for p in sorted(glob.glob(sys.argv[1] + '/*.eval'))]; assert len(logs) == 2 and all(l.status == 'success' for l in logs), [(l.status, l.error) for l in logs]" "$SMOKE_LOGS"

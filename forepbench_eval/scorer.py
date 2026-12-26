@@ -20,7 +20,6 @@ from inspect_ai.solver import TaskState
 from forepbench_eval.grader_bridge import (
     MAX_FORMULA_LENGTH,
     GraderInfrastructureError,
-    GraderTimeoutError,
     grade_formula_async,
 )
 from forepbench_eval.prompts import extract_formula_from_response
@@ -80,6 +79,8 @@ def _fail_score(
             "strict_counterfactual_match": False,
             "counterfactual_match": False,
             "matched_via_fallback_equivalence": False,
+            "escaped_variants_tested": 0,
+            "escaped_variants_matched": 0,
             "overturned_single_state": False,
             "perturbation_tested": False,
             "failure_category": failure_category,
@@ -154,7 +155,10 @@ def forepbench_scorer() -> Scorer:
                 scoring_tier=scoring_tier,
                 escape_kind=escape_kind,
             )
-        except GraderTimeoutError:
+        except GraderInfrastructureError:
+            # Candidate-crash / timeout / OOM / oversized-output attribution: retry once,
+            # then run the reference formula as control. Only attribute failure to the
+            # candidate if the reference control succeeds cleanly; otherwise propagate (IEBP012).
             try:
                 result = await grade_formula_async(
                     case_payload,
@@ -162,7 +166,7 @@ def forepbench_scorer() -> Scorer:
                     scoring_tier=scoring_tier,
                     escape_kind=escape_kind,
                 )
-            except GraderTimeoutError as second_timeout:
+            except GraderInfrastructureError as second_err:
                 control = await grade_formula_async(
                     case_payload,
                     target.text,
@@ -173,20 +177,22 @@ def forepbench_scorer() -> Scorer:
                     return _fail_score(
                         answer=candidate_formula,
                         explanation=(
-                            "Candidate formula timed out twice in HyperFormula while the "
-                            "reference control completed normally."
+                            "Candidate formula triggered a worker failure/resource limit twice "
+                            "in HyperFormula while the reference control completed normally."
                         ),
                         failure_category="candidate_resource_limit",
                         scoring_tier=scoring_tier,
                         escape_kind=escape_kind,
                         stop_reason=stop_reason,
                     )
-                raise second_timeout
+                raise second_err
 
-        if result.get("status") != "scorable":
+        if result.get("status") != "scorable" or not isinstance(
+            result.get("counterfactualMatch"), bool
+        ):
             raise GraderInfrastructureError(
-                f"Manifest-verified sample {state.sample_id} returned non-scorable status: "
-                f"{result.get('ungradableReason')}"
+                f"Manifest-verified sample {state.sample_id} returned invalid grader status: "
+                f"{result.get('ungradableReason') or result.get('status')}"
             )
 
         repair_match = bool(result.get("counterfactualMatch"))

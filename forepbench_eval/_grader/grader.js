@@ -216,19 +216,27 @@ export function prepareWorkbook(testCase, formulaForFallback = "") {
         baseMatrices,
     };
 }
+const MAX_CELL_DISPLAY_LEN = 512;
 function inspectCellValue(raw) {
     if (raw instanceof DetailedCellError) {
         return {
-            raw,
+            raw: raw.value,
             isError: true,
             errorCode: raw.value,
-            display: `${raw.value} (${raw.message})`,
+            display: `${raw.value} (${raw.message})`.slice(0, MAX_CELL_DISPLAY_LEN),
         };
     }
     if (raw === null || raw === undefined) {
         return { raw: null, isError: false, errorCode: null, display: "" };
     }
-    return { raw, isError: false, errorCode: null, display: String(raw) };
+    const s = String(raw);
+    const capped = s.length > MAX_CELL_DISPLAY_LEN ? s.slice(0, MAX_CELL_DISPLAY_LEN) : s;
+    return {
+        raw: typeof raw === "string" && raw.length > MAX_CELL_DISPLAY_LEN ? capped : raw,
+        isError: false,
+        errorCode: null,
+        display: capped,
+    };
 }
 export function evaluateFormulaOnMatrices(baseMatrices, targetSheetName, evalCoord, formula) {
     const normalized = normalizeFormula(formula);

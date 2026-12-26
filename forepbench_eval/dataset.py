@@ -96,7 +96,7 @@ def _download_pinned_split(url: str, dest: Path, expected_sha256: str) -> bytes:
     dest.parent.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "forepbench-eval/0.3.0"},
+        headers={"User-Agent": "forepbench-eval/0.3.1"},
     )
     with urllib.request.urlopen(req, timeout=_DOWNLOAD_TIMEOUT_SEC) as resp:
         if getattr(resp, "status", 200) != 200:

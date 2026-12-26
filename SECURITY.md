@@ -16,8 +16,10 @@ Each grading call executes in a one-shot Node.js (>= 22.13) subprocess launched 
   `maxColumns=250`), stdin cap (`512 KiB`), stdout/stderr cap (`1 MiB`), and timeout
   with guaranteed child process cleanup.
 
-Node's `--permission` model reduces accidental host exposure but is not a kernel-level
-container sandbox; for hostile untrusted deployments, run inside a container.
+Node's `--permission` model restricts filesystem and child-process access to reduce
+accidental host exposure, but it does **not** restrict network access and is not a
+kernel-level container sandbox; for hostile untrusted deployments, run inside a
+container with network egress disabled.
 
 ## Reporting a Vulnerability
 

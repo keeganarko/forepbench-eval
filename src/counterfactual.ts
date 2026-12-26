@@ -61,10 +61,12 @@ export interface HardenedGradeResult extends GradeResult {
 
 const NONCE = "__FOREPBENCH_FB_NONCE_7391__";
 const EXCEL_ERROR_STRING_RE = /^#[A-Z0-9/!?]+$/;
-const BARE_NUMBER_RE = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
+const FALLBACK_ELIGIBLE_ERRORS = new Set(["#DIV/0!", "#N/A", "#VALUE!"]);
 const SUBSTANTIVE_BOOL_WORDS = new Set(["yes", "no", "true", "false"]);
+const CLEAN_FALLBACK_TEXT_RE =
+  /^(?:-|--)$|\b(?:error|err|not\s+found|not\s+in|no\s+match|no\s+data|no\s+value|no\s+result|n\/a|na|missing|invalid|unknown|undefined|null|nil|none|blank|empty|zero|div|divide|division|infinity|unavailable|not\s+available|not\s+applicable|not\s+listed|not\s+present|cannot|can't|unable|check)\b/i;
 const EXPLICIT_FALLBACK_RE =
-  /(?:return|display|show|output|say)\s+(?:['"][^'"]+['"]|\b(?:0|blank|empty|zero|nil)\b)/i;
+  /(?:return|returns|display|displays|show|shows|output|outputs|say|says|default\s+to)\s+(?:['"\u2018\u2019\u201c\u201d][^'"\u2018\u2019\u201c\u201d]*['"\u2018\u2019\u201c\u201d]|(?:an?\s+)?(?:0|blank|empty(?:\s+string)?|zero|nil)\b)|\bleave\s+(?:it\s+|the\s+cell\s+)?blank\b/i;
 
 interface CellRefTarget {
   sheetName: string;
@@ -97,8 +99,9 @@ function cloneMatrices(
 /**
  * Narrow clean fallback-sentinel validator for unspecified error-handling branches.
  * Allows ONLY empty/blank (`""`/null), numeric `0`, or short (<= 60 char) non-error
- * status text. Explicitly rejects Excel errors, error-masking strings (`"#DIV/0!"`),
- * booleans, substantive yes/no labels, and arbitrary non-zero numbers (`999`, `42`).
+ * status text matching a model-blind error/missing-value vocabulary. Explicitly
+ * rejects Excel errors, error-masking strings (`"#DIV/0!"`), booleans, substantive
+ * domain strings (`"Paid"`, `"Approved"`, `"Yes"`), and non-zero numbers (`999`, `"1e3"`).
  */
 export function isValidCleanFallbackSentinel(res: EvalCellResult): boolean {
   if (res.isError) return false;
@@ -114,11 +117,12 @@ export function isValidCleanFallbackSentinel(res: EvalCellResult): boolean {
     if (trimmed.length > 60) return false;
     if (EXCEL_ERROR_STRING_RE.test(trimmed.toUpperCase())) return false;
     if (SUBSTANTIVE_BOOL_WORDS.has(trimmed.toLowerCase())) return false;
-    if (BARE_NUMBER_RE.test(trimmed)) {
-      const n = Number(trimmed);
-      return Number.isFinite(n) && Math.abs(n) <= 1e-9;
+    // Reject any numeric literal including scientific notation ("1e3", "999") except zero
+    const asNum = Number(trimmed);
+    if (trimmed !== "" && Number.isFinite(asNum)) {
+      return Math.abs(asNum) <= 1e-9;
     }
-    return true;
+    return CLEAN_FALLBACK_TEXT_RE.test(trimmed);
   }
   return false;
 }
@@ -264,9 +268,18 @@ function buildLookupCounterfactuals(
   if (candidateRows.length === 0) {
     // Fallback: allow populating firstRow..min(endRow, firstRow+2)
     for (let r = firstRow; r <= Math.min(spec.endRow, firstRow + 2); r++) {
-      if (!(spec.tableSheet === evalSheet && r === evalCoord.row && spec.startCol === evalCoord.col)) {
-        candidateRows.push(r);
+      if (spec.tableSheet === evalSheet && r === evalCoord.row && spec.startCol === evalCoord.col) {
+        continue;
       }
+      if (
+        spec.keyCellRef &&
+        spec.keyCellRef.sheetName === spec.tableSheet &&
+        spec.keyCellRef.row === r &&
+        spec.keyCellRef.col === spec.startCol
+      ) {
+        continue;
+      }
+      candidateRows.push(r);
     }
   }
   if (candidateRows.length === 0) return [];
@@ -295,7 +308,6 @@ function buildLookupCounterfactuals(
   }
 
   const out: Array<{ matrices: Record<string, RawCellContent[][]>; mutatedCount: number }> = [];
-  const keyNorm = String(spec.keyValue).toLowerCase();
 
   for (const { row: targetRow, variantSeed } of variants) {
     const cloned = cloneMatrices(baseMatrices);
@@ -303,7 +315,24 @@ function buildLookupCounterfactuals(
     if (!sheetGrid) continue;
     let mutatedCount = 0;
 
-    // Clear any pre-existing duplicate of keyValue in the lookup column above/around targetRow
+    // When the reference lookup key comes from a cell (e.g. E2), mutate BOTH the key cell
+    // and the lookup table row together so hardcoded-literal candidates (`"Widget"`) fail!
+    let activeKey: string | number = spec.keyValue;
+    if (spec.keyCellRef) {
+      const kGrid = cloned[spec.keyCellRef.sheetName];
+      const kRow = kGrid?.[spec.keyCellRef.row];
+      if (kRow && spec.keyCellRef.col < kRow.length) {
+        activeKey =
+          typeof spec.keyValue === "number"
+            ? 9101 + variantSeed * 37
+            : `__lookup_key_v${variantSeed}__`;
+        kRow[spec.keyCellRef.col] = activeKey;
+        mutatedCount++;
+      }
+    }
+    const keyNorm = String(activeKey).toLowerCase();
+
+    // Clear any pre-existing duplicate of activeKey in the lookup column
     for (let r = firstRow; r <= spec.endRow; r++) {
       const rowArr = sheetGrid[r];
       if (!rowArr || spec.startCol >= rowArr.length) continue;
@@ -311,15 +340,15 @@ function buildLookupCounterfactuals(
       const cellVal = rowArr[spec.startCol];
       if (cellVal !== null && cellVal !== undefined && String(cellVal).toLowerCase() === keyNorm) {
         rowArr[spec.startCol] =
-          typeof spec.keyValue === "number" ? spec.keyValue + 9000 + r : `__decoy_${r}_${variantSeed}__`;
+          typeof activeKey === "number" ? activeKey + 9000 + r : `__decoy_${r}_${variantSeed}__`;
         mutatedCount++;
       }
     }
 
-    // Insert exact lookup key at targetRow
+    // Insert active lookup key at targetRow
     const targetRowArr = sheetGrid[targetRow];
     if (!targetRowArr || spec.startCol >= targetRowArr.length) continue;
-    targetRowArr[spec.startCol] = spec.keyValue;
+    targetRowArr[spec.startCol] = activeKey;
     mutatedCount++;
 
     // Assign distinct numeric values across every non-key column of the sheet rows in range
@@ -373,7 +402,11 @@ function buildNumericCounterfactuals(
 ): Array<{ matrices: Record<string, RawCellContent[][]>; mutatedCount: number }> {
   const out: Array<{ matrices: Record<string, RawCellContent[][]>; mutatedCount: number }> = [];
 
-  for (let vi = 0; vi < 4; vi++) {
+  // 5 variants:
+  //   vi=0,1,4: distinct positive prime-salted transforms
+  //   vi=2: mixed-sign A (odd target indices negative -> catches ABS(A/B) & operand-1 >0 guards)
+  //   vi=3: mixed-sign B (even target indices negative -> catches ABS(A/B) & operand-0 >0 guards)
+  for (let vi = 0; vi < 5; vi++) {
     const cloned = cloneMatrices(baseMatrices);
     let mutatedCount = 0;
 
@@ -393,8 +426,13 @@ function buildNumericCounterfactuals(
         let nextVal: number;
         if (vi === 0) nextVal = Math.round((val * 1.7 + 3 + salt * 0.37) * 1e4) / 1e4;
         else if (vi === 1) nextVal = Math.round((val * 0.6 + 11 + salt * 0.53) * 1e4) / 1e4;
-        else if (vi === 2) nextVal = Math.round(-(Math.abs(val) * 1.3 + 2 + salt * 0.29) * 1e4) / 1e4;
-        else nextVal = Math.round((val * 2.3 + 5 + salt * 0.71) * 1e4) / 1e4;
+        else if (vi === 2) {
+          const mag = Math.round((Math.abs(val) * 1.3 + 2 + salt * 0.29) * 1e4) / 1e4;
+          nextVal = (targets.length === 1 || ti % 2 === 1 ? -1 : 1) * mag;
+        } else if (vi === 3) {
+          const mag = Math.round((Math.abs(val) * 1.1 + 4 + salt * 0.43) * 1e4) / 1e4;
+          nextVal = (ti % 2 === 0 ? -1 : 1) * mag;
+        } else nextVal = Math.round((val * 2.3 + 5 + salt * 0.71) * 1e4) / 1e4;
         if (Math.abs(nextVal) < 1e-6) nextVal = 1.25;
         rowArr[t.col] = nextVal;
         mutatedCount++;
@@ -406,8 +444,13 @@ function buildNumericCounterfactuals(
         let nextVal: number;
         if (vi === 0) nextVal = Math.round((4 + salt * 0.41) * 1e4) / 1e4;
         else if (vi === 1) nextVal = Math.round((9 + salt * 0.67) * 1e4) / 1e4;
-        else if (vi === 2) nextVal = Math.round(-(3 + salt * 0.31) * 1e4) / 1e4;
-        else nextVal = Math.round((13 + salt * 0.59) * 1e4) / 1e4;
+        else if (vi === 2) {
+          const mag = Math.round((3 + salt * 0.31) * 1e4) / 1e4;
+          nextVal = (targets.length === 1 || ti % 2 === 1 ? -1 : 1) * mag;
+        } else if (vi === 3) {
+          const mag = Math.round((6 + salt * 0.37) * 1e4) / 1e4;
+          nextVal = (ti % 2 === 0 ? -1 : 1) * mag;
+        } else nextVal = Math.round((13 + salt * 0.59) * 1e4) / 1e4;
         rowArr[t.col] = nextVal;
         mutatedCount++;
       }
@@ -475,15 +518,20 @@ export function classifyScoringTier(testCase: FoRepBenchCase): TierClassificatio
     };
   }
 
+  const hasEligibleError = testCase.runtime_errors.some((e) =>
+    FALLBACK_ELIGIBLE_ERRORS.has(e.trim().toUpperCase()),
+  );
   const utt = testCase.utterance ?? "";
   const explicitFallback = EXPLICIT_FALLBACK_RE.test(utt);
-  const fb = probeFallbackBranchFired(
-    testCase,
-    prep.workbook.baseMatrices,
-    prep.workbook.targetSheetName,
-    prep.workbook.evalCoord,
-    prep.refEval.output,
-  );
+  const fb = hasEligibleError
+    ? probeFallbackBranchFired(
+        testCase,
+        prep.workbook.baseMatrices,
+        prep.workbook.targetSheetName,
+        prep.workbook.evalCoord,
+        prep.refEval.output,
+      )
+    : { fired: false, literal: null, nonceFormula: null };
 
   if (explicitFallback || !fb.fired || !fb.nonceFormula) {
     return {
@@ -680,6 +728,16 @@ export function gradeRepairHardened(
 
   const prep = prepareCase(testCase);
   const availSheets = Object.keys(prep.workbook.baseMatrices);
+  const fbProbe =
+    classified.tier === "fallback_equivalent"
+      ? probeFallbackBranchFired(
+          testCase,
+          prep.workbook.baseMatrices,
+          prep.workbook.targetSheetName,
+          prep.workbook.evalCoord,
+          prep.refEval.output,
+        )
+      : { fired: false, literal: null, nonceFormula: null };
   const samples: HardenedPerturbationSample[] = [];
   let validCount = 0;
   let matchedCount = 0;
@@ -713,18 +771,31 @@ export function gradeRepairHardened(
       validCount++;
       const refChanged = !valuesMatch(refP.output, prep.refEval.output);
       if (refChanged) refSensitiveCount++;
+      const refStillFallback =
+        fbProbe.fired &&
+        fbProbe.nonceFormula !== null &&
+        evaluateFormulaOnMatrices(
+          v.matrices,
+          prep.workbook.targetSheetName,
+          prep.workbook.evalCoord,
+          fbProbe.nonceFormula,
+        ).output.raw === NONCE;
       const candP = evaluateFormulaOnMatrices(
         v.matrices,
         prep.workbook.targetSheetName,
         prep.workbook.evalCoord,
         candidateFormula,
       );
-      const matched =
+      const exactMatch =
         candP.syntaxValid && !candP.output.isError && valuesMatch(candP.output, refP.output);
+      const matched =
+        classified.tier === "fallback_equivalent" && refStillFallback
+          ? candP.syntaxValid && isValidCleanFallbackSentinel(candP.output)
+          : exactMatch;
       if (matched) matchedCount++;
-      if (classified.escapeKind === "lookup" && refChanged) {
+      if (classified.escapeKind === "lookup" && !refStillFallback && refChanged) {
         escapedValidCount++;
-        if (matched) escapedMatchedCount++;
+        if (exactMatch) escapedMatchedCount++;
       }
       samples.push({
         variantIndex: i,
@@ -775,9 +846,8 @@ export function gradeRepairHardened(
       populateNonNumeric,
     );
 
-    // Use at most 3 valid numeric variants (preserving variant 2 negative-denominator test when valid!)
-    let numValidTaken = 0;
-    for (let i = 0; i < numVariants.length && numValidTaken < 3; i++) {
+    // Evaluate all valid numeric variants (aligned with classifyScoringTier).
+    for (let i = 0; i < numVariants.length; i++) {
       const v = numVariants[i]!;
       const refP = evaluateFormulaOnMatrices(
         v.matrices,
@@ -786,22 +856,37 @@ export function gradeRepairHardened(
         testCase.correct_formula,
       );
       if (!refP.syntaxValid || refP.output.isError) continue;
-      numValidTaken++;
       validCount++;
       const refChanged = !valuesMatch(refP.output, prep.refEval.output);
       if (refChanged) refSensitiveCount++;
+      const refStillFallback =
+        fbProbe.fired &&
+        fbProbe.nonceFormula !== null &&
+        evaluateFormulaOnMatrices(
+          v.matrices,
+          prep.workbook.targetSheetName,
+          prep.workbook.evalCoord,
+          fbProbe.nonceFormula,
+        ).output.raw === NONCE;
       const candP = evaluateFormulaOnMatrices(
         v.matrices,
         prep.workbook.targetSheetName,
         prep.workbook.evalCoord,
         candidateFormula,
       );
-      const matched =
+      const exactMatch =
         candP.syntaxValid && !candP.output.isError && valuesMatch(candP.output, refP.output);
+      // If a variant keeps the reference inside its own fallback branch (e.g., negative input
+      // on `IF(B2>0, A2/B2, "")`), accept any clean fallback sentinel rather than penalizing
+      // `""` vs `0` style differences.
+      const matched =
+        classified.tier === "fallback_equivalent" && refStillFallback
+          ? candP.syntaxValid && isValidCleanFallbackSentinel(candP.output)
+          : exactMatch;
       if (matched) matchedCount++;
-      if (classified.escapeKind === "numeric" && refChanged) {
+      if (classified.escapeKind === "numeric" && !refStillFallback && refChanged) {
         escapedValidCount++;
-        if (matched) escapedMatchedCount++;
+        if (exactMatch) escapedMatchedCount++;
       }
       samples.push({
         variantIndex: i,

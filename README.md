@@ -2,14 +2,14 @@
 
 Execution-based grader, counterfactual perturbation harness, and [Inspect AI](https://inspect.aisi.org.uk/) evaluation for the **HyperFormula-verified subset** of [FoRepBench](https://arxiv.org/abs/2508.11715) (KDD 2025 Workshop). Built from scratch on open-source [HyperFormula 3.5](https://hyperformula.handsontable.com/) and the pinned [FoRepBench dataset](https://github.com/microsoft/prose-benchmarks/tree/48b16515821e8b9d9964f1264678e998592161ef/FoRepBench/dataset); contains no proprietary Microsoft `Calc.ts` code.
 
-> **Scope note:** The Inspect AI task (`forepbench_eval`) evaluates **591/677 clean HyperFormula 3.5-verifiable cases** (28/59 real MrExcel forum seeds + 563/618 synthetic cases; 70 cases requiring unsupported Excel functions such as `LET`, `LAMBDA`, `AGGREGATE`, or `XMATCH` are excluded via [`forepbench_eval/verified_manifest.json`](./forepbench_eval/verified_manifest.json), and 16 synthetic cases with model-blind verified ground-truth defects are excluded via `drop_known_broken()` citing [microsoft/prose-benchmarks#27](https://github.com/microsoft/prose-benchmarks/issues/27#issuecomment-8098649772)). Scores are **not** directly comparable to the paper's proprietary Excel `Calc.ts` numbers. Because the combined split is ~95% synthetic, headline metrics report `seed` and `synthetic` accuracy separately alongside template-clustered `stderr`, plus raw `static_exact` (paper-style exact match) and `can_execute`.
+> **Scope note:** The Inspect AI task (`forepbench_eval`, `v0.3.1`) evaluates **591/677 clean HyperFormula 3.5-verifiable cases** (28/59 real MrExcel forum seeds + 563/618 synthetic cases; 70 cases fail full faulty+reference verification under HyperFormula 3.5 — 48 with ungradable references using unsupported functions such as `LET`, `LAMBDA`, `AGGREGATE`, or `XMATCH` plus 22 where the faulty formula does not reproduce its annotated error — excluded via [`forepbench_eval/verified_manifest.json`](./forepbench_eval/verified_manifest.json), and 16 synthetic cases with verified ground-truth defects — 2 surfaced via live overturns plus 14 via a systematic model-blind scan — excluded via `drop_known_broken()` citing [microsoft/prose-benchmarks#27](https://github.com/microsoft/prose-benchmarks/issues/27#issuecomment-8098649772)). Scores are **not** directly comparable to the paper's proprietary Excel `Calc.ts` numbers. Because the combined split is ~95% synthetic, headline metrics report `seed` and `synthetic` accuracy separately alongside template-clustered `stderr`, plus raw `static_exact` (paper-style exact match) and `can_execute`.
 
 ## Inspect AI Quickstart
 
-Requires Python `>= 3.11` (`uv`) and Node.js `>= 22.13` (used with `--permission` narrowed strictly to `forepbench_eval/_grader` and `node_modules`).
+Clone this repository and install with Python `>= 3.11` (`uv`) and Node.js `>= 22.13` (used with `--permission` narrowed strictly to `forepbench_eval/_grader` and `node_modules`):
 
 ```bash
-uv sync --locked
+uv sync --locked --extra providers
 npm ci --omit=dev --ignore-scripts   # installs HyperFormula 3.5 runtime only (0 dev deps)
 uv run inspect eval forepbench_eval/tasks.py --model openai/gpt-4.1-mini
 uv run inspect eval forepbench_eval/tasks.py -T split=seed --model openai/gpt-4.1-mini
@@ -20,7 +20,7 @@ uv run inspect eval forepbench_eval/tasks.py -T split=seed --model openai/gpt-4.
 ```bash
 npm ci --ignore-scripts
 npm run fetch-data    # downloads pinned 59 MrExcel seeds + 618 synthetic cases (SHA-256 verified)
-npm test              # unit tests + 100% reference self-match invariant (629 scorable cases)
+npm test              # unit tests + 100% ref self-match (629 scorable refs; 591 clean hardened cases)
 npm run validate      # dataset SHA-256 & HyperFormula coverage audit
 
 # Replay committed audits and paired McNemar comparisons offline
@@ -34,6 +34,18 @@ Run a live model + blind judge pass:
 OPENAI_API_KEY=... node dist/src/cli.js run --provider openai --model gpt-4.1 --split seed --verified-only --out results/custom_seed.jsonl
 OPENAI_API_KEY=... node dist/src/cli.js judge --provider openai --model gpt-4.1-mini --in results/custom_seed.jsonl
 ```
+
+## Inspect AI Baseline Results (591 Clean Cases)
+
+Full 591-case Inspect AI runs (`28` real MrExcel seeds + `563` clean synthetic; `0` sample errors). Because 20–35% of passing synthetic repairs rely on `fallback_equivalent` grading over unspecified `#DIV/0!`/`#N/A` sentinels, raw `static_exact` is reported alongside primary `repair` accuracy (note that `claude-sonnet-5-6` leads on `static_exact` while rewriting more synthetic `#DIV/0!` formulas away from the reference arithmetic):
+
+| Model | `repair` | Real Seeds (28) | Synthetic (563) | Clustered SE | `static_exact` | `can_execute` |
+|---|---:|---:|---:|---:|---:|---:|
+| `openai/gpt-4.1-mini` | **78.2%** | 39.3% | **80.1%** | 2.1% | 57.0% | 98.0% |
+| `google/gemini-3.5-flash` | **77.8%** | **53.6%** | 79.0% | 2.1% | 51.8% | 99.7% |
+| `anthropic/claude-sonnet-5-6` | **70.1%** | **53.6%** | 70.9% | 2.5% | **57.4%** | 99.7% |
+
+*Global cheat-baseline audit across all 591 clean cases: gold reference `591/591` (100%), faulty formula `0/591` (0%), `"#DIV/0!"` error-masking `0/591` (0%), constant `=""` `1/591` (0.2%, `0/136` on `#N/A` lookups), constant `=0` `13/591` (2.2%, mostly text-column `SUMPRODUCT` cases where numeric perturbation leaves text cells at 0).*
 
 ## Results (TypeScript CLI Strict-Static & Blind-Judge Audit)
 

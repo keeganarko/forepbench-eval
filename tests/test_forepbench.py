@@ -393,8 +393,11 @@ async def test_must_pass_vlookup_na_fallback_equivalents(candidate: str) -> None
         ("=IFERROR(1/0, 0)", "always-fallback cheat"),
         ('="#DIV/0!"', "error-masking string literal"),
         ("=IF(B2=0, 999, A2/B2)", "arbitrary non-zero fallback number"),
+        ('=IF(B2=0, "1e3", A2/B2)', "scientific notation fallback string"),
+        ('=IF(B2=0, "Paid", A2/B2)', "substantive domain string fallback"),
         ("=IF(B2=0, TRUE, A2/B2)", "boolean fallback"),
         ("=IF(B2>0, A2/B2, 0)", "drops negative denominators"),
+        ('=IFERROR(ABS(A2/B2), "")', "ABS masks mixed-sign negative output"),
         ("=IF(B2=0, 0, A2*B2)", "wrong arithmetic operator"),
         ("=IF(C2=0, 0, A2/C2)", "wrong equal-zero cell reference"),
     ],
@@ -455,9 +458,11 @@ async def test_strict_controls_unsupported_funcs_and_dos() -> None:
     assert s_let.metadata["failure_category"] == "unsupported_function"
     assert s_let.metadata["unsupported_excel365_functions"] == ["LET"]
 
-    # Formula-DoS bounded safely
+    # Formula-DoS bounded safely (giant range + giant REPT string)
     s_dos = await score_fn(_make_state("=SUM(A1:XFD1048576)", case), target)
     assert _repair_val(s_dos) == 0.0
+    s_rept = await score_fn(_make_state('=REPT("A", 2000000)', case), target)
+    assert _repair_val(s_rept) == 0.0
 
     # Boundary formula lengths: empty & > MAX_FORMULA_LENGTH
     s_empty = await score_fn(_make_state("", case), target)
@@ -567,10 +572,81 @@ def test_end_to_end_mockllm_dual_metrics_and_epoch_safety(tmp_path: Path) -> Non
     assert "mean" in score_map["can_execute"]
 
 
+async def test_v031_hardened_edge_cases() -> None:
+    """Regression tests for v0.3.1 Raw Trio catches:
+    1. Hardcoded VLOOKUP key fails when reference looks up cell E2.
+    2. Explicit `return ""` / `leave blank` prompt locks tier to strict.
+    3. `IF(B2>0, A2/B2, "")` vs `IF(B2>0, A2/B2, 0)` passes when negative variant stays fallback.
+    4. Non-timeout worker crash (OOM/oversized) uses reference-control attribution.
+    """
+    score_fn = forepbench_scorer()
+
+    # 1. Cell-derived lookup key E2 -> hardcoded "Widget" must FAIL
+    cell_lookup_case = _make_vlookup_na_case()
+    cell_lookup_case["data"]["sheets"]["Sheet1"]["cells"]["E2"] = {"v": "Widget", "t": "s"}
+    cell_lookup_case["faulty_formula"] = "=VLOOKUP(E2,A2:C4,2,FALSE)"
+    cell_lookup_case["correct_formula"] = '=IFERROR(VLOOKUP(E2,A2:C4,2,FALSE),"")'
+    s_hc = await score_fn(
+        _make_state(
+            '=IFERROR(VLOOKUP("Widget",A2:C4,2,FALSE),"")',
+            cell_lookup_case,
+            scoring_tier="fallback_equivalent",
+            escape_kind="lookup",
+        ),
+        Target(cell_lookup_case["correct_formula"]),
+    )
+    assert _repair_val(s_hc) == 0.0
+    s_dyn = await score_fn(
+        _make_state(
+            '=IFERROR(VLOOKUP(E2,A2:C4,2,FALSE),"Not Found")',
+            cell_lookup_case,
+            scoring_tier="fallback_equivalent",
+            escape_kind="lookup",
+        ),
+        Target(cell_lookup_case["correct_formula"]),
+    )
+    assert _repair_val(s_dyn) == 1.0
+
+    # 2. Explicit `return ""` in utterance locks tier to strict (computed without override)
+    explicit_empty_case = _make_div0_case()
+    explicit_empty_case["utterance"] = 'Fix #DIV/0! and return "" when Units is zero.'
+    res_strict = await grade_formula_async(explicit_empty_case, "=IF(B2=0, 0, A2/B2)")
+    assert res_strict["scoringTier"] == "strict"
+    assert res_strict["counterfactualMatch"] is False
+
+    # 3. `IF(B2>0, A2/B2, "")` vs `IF(B2>0, A2/B2, 0)` passes (negative variant stays in fallback)
+    pos_only_case = _make_div0_case()
+    pos_only_case["correct_formula"] = '=IF(B2>0, A2/B2, "")'
+    res_pos = await grade_formula_async(pos_only_case, "=IF(B2>0, A2/B2, 0)")
+    assert res_pos["scoringTier"] == "fallback_equivalent"
+    assert res_pos["counterfactualMatch"] is True
+
+    # 4. Non-timeout worker crash (e.g. OOM) attributes to candidate when control passes
+    strict_case = _make_strict_case()
+    control_ok = await grade_formula_async(
+        strict_case, "=A2*B2", scoring_tier="strict", escape_kind="none"
+    )
+    with patch(
+        "forepbench_eval.scorer.grade_formula_async",
+        new=AsyncMock(
+            side_effect=[
+                GraderInfrastructureError("oom1"),
+                GraderInfrastructureError("oom2"),
+                control_ok,
+            ]
+        ),
+    ):
+        s_oom = await score_fn(_make_state("=A2*B2", strict_case), Target("=A2*B2"))
+    assert _repair_val(s_oom) == 0.0
+    assert s_oom is not None and s_oom.metadata is not None
+    assert s_oom.metadata["failure_category"] == "candidate_resource_limit"
+    assert s_oom.metadata["escaped_variants_tested"] == 0
+
+
 def test_task_factory_constructs_valid_task() -> None:
     task = forepbench(split="seed")
     assert len(task.dataset) == 28
-    assert task.version == "0.3.0"
+    assert task.version == "0.3.1"
 
 
 async def test_python_typescript_hardened_parity_on_real_cases() -> None:

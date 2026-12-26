@@ -10,7 +10,7 @@ from forepbench_eval.grader_bridge import verify_grader_runtime
 from forepbench_eval.prompts import REPAIR_SYSTEM_PROMPT
 from forepbench_eval.scorer import forepbench_scorer
 
-TASK_VERSION = "0.3.0"
+TASK_VERSION = "0.3.1"
 
 
 @task

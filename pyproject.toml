@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "forepbench-eval"
-version = "0.3.0"
+version = "0.3.1"
 description = "Inspect AI evaluation for FoRepBench (HyperFormula-verified subset with hardened counterfactual grading)."
 readme = "README.md"
 license = "MIT"
@@ -20,7 +20,7 @@ forepbench_eval = "forepbench_eval"
 
 [project.optional-dependencies]
 providers = [
-    "anthropic>=0.40,<2",
+    "anthropic>=2.0.0",
     "google-genai>=1.0",
     "openai>=1.60",
 ]

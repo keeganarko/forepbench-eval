@@ -51,16 +51,8 @@ def _worker_path() -> Path:
 
 
 def _node_modules_dir() -> Path:
-    """Resolve node_modules containing hyperformula (supports editable & installed layouts)."""
-    pkg_parent = Path(__file__).resolve().parent.parent
-    candidates = [
-        pkg_parent / "node_modules",
-        Path.cwd() / "node_modules",
-    ]
-    for cand in candidates:
-        if (cand / "hyperformula" / "package.json").is_file():
-            return cand.resolve()
-    return (pkg_parent / "node_modules").resolve()
+    """Resolve repo-local node_modules containing hyperformula (clone + uv sync layout)."""
+    return (Path(__file__).resolve().parent.parent / "node_modules").resolve()
 
 
 def _minimal_env(node_bin: str) -> dict[str, str]:
@@ -241,9 +233,13 @@ async def grade_formula_async(
         try:
             async def _communicate_bounded() -> tuple[bytes, bytes, int]:
                 assert proc.stdin is not None
-                proc.stdin.write(payload)
-                await proc.stdin.drain()
-                proc.stdin.close()
+                try:
+                    proc.stdin.write(payload)
+                    await proc.stdin.drain()
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+                finally:
+                    proc.stdin.close()
                 stdout_b, stderr_b = await asyncio.gather(
                     _read_stream_bounded(proc.stdout, max_output_bytes, "stdout"),
                     _read_stream_bounded(proc.stderr, max_output_bytes, "stderr"),
@@ -262,7 +258,7 @@ async def grade_formula_async(
         finally:
             if proc.returncode is None:
                 proc.kill()
-                await proc.wait()
+                await asyncio.shield(proc.wait())
 
     stdout_text = stdout_bytes.decode("utf-8", errors="replace").strip()
     stderr_text = stderr_bytes.decode("utf-8", errors="replace").strip()
