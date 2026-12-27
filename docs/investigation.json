@@ -1,0 +1,961 @@
+{
+  "hashes": {
+    "seed": "95adec20d879a05c0f97dcfdb8ff70f6bb50ba0320487f2debe7e853ff22ada1",
+    "synthetic": "7dc32841e8b243653a2325b38fd651415ce00257780815d1785d25ac41fb28fb"
+  },
+  "inputs": [
+    {
+      "file": "results/claude-sonnet-5-6_seed.jsonl",
+      "sha256": "fb0b2f3e1cff4029ee46d579bdb4885df60dcc82f7f31fe3b234b723d6395d83",
+      "records": 28
+    },
+    {
+      "file": "results/claude-sonnet-5-6_synthetic.jsonl",
+      "sha256": "f5022c3ddf45be355edc74f99575303070480c073e7188cb87f44214f6453e5b",
+      "records": 150
+    },
+    {
+      "file": "results/gemini-3.5-flash_seed.jsonl",
+      "sha256": "664937016abd44a9dafd25f2a6d7483b838219cc5df71e69f247c1287cfb050c",
+      "records": 28
+    },
+    {
+      "file": "results/gemini-3.5-flash_synthetic.jsonl",
+      "sha256": "8543152b51b3634359614c4108b0abe8c5ee207256d04eb0782815e820c4ecf8",
+      "records": 150
+    },
+    {
+      "file": "results/gpt-4.1-mini_seed.jsonl",
+      "sha256": "a860f20e18b3d0c9d9d123e6e2acf404dbbbb29b35969ee620cf5a155dfb0152",
+      "records": 28
+    },
+    {
+      "file": "results/gpt-4.1-mini_synthetic.jsonl",
+      "sha256": "63701116305b41107055e4fea1da0e95f12bfe0d581d799334792d7c4f5f72cf",
+      "records": 150
+    },
+    {
+      "file": "results/gpt-4.1_seed.jsonl",
+      "sha256": "403ba311ec73a71c29cbbe5d6d60af66cb7780dd44558b7cd8f4e90289191f0a",
+      "records": 28
+    },
+    {
+      "file": "results/gpt-4.1_synthetic.jsonl",
+      "sha256": "47e59ff3fbbfc1dac9b0e670a2caf33154f8ced7df4128c3cc59c07ff54111ed",
+      "records": 150
+    }
+  ],
+  "records": 712,
+  "originalMatches": 418,
+  "tested": 396,
+  "disagreements": 9,
+  "distinctTasks": 3,
+  "findings": [
+    {
+      "id": "seed-004",
+      "model": "claude-sonnet-5-6",
+      "file": "results/claude-sonnet-5-6_seed.jsonl",
+      "formula": "=IF(SUMPRODUCT(--ISNUMBER(SEARCH(\" \"&TRIM(M2)&\" \",\" \"&SUBSTITUTE(SUBSTITUTE($C$1:$C$13,\"-\",\" \"),\",\",\" \")&\" \")))>0,\"Yes\",\"No\")",
+      "reference": "=IF(SUM(--ISNUMBER(SEARCH(C2&\", \",SUBSTITUTE($C$2:$C$14,\"-\",\", \")&\", \")))>0,\"Yes\",\"No\")",
+      "discovery": {
+        "variantIndex": 0,
+        "mutatedCells": 6,
+        "referenceChanged": false,
+        "referenceDisplay": "Yes",
+        "candidateDisplay": "No",
+        "matched": false
+      },
+      "baseline": {
+        "reference": "Yes",
+        "candidate": "Yes",
+        "outcome": "match"
+      },
+      "attempts": [
+        {
+          "cell": "Sheet1!C3",
+          "before": 1944,
+          "after": 1947,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C3",
+          "before": 1944,
+          "after": 1955,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C3",
+          "before": 1944,
+          "after": 1943,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C10",
+          "before": 6666,
+          "after": 6669,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C10",
+          "before": 6666,
+          "after": 6677,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C10",
+          "before": 6666,
+          "after": 6665,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C12",
+          "before": 5700,
+          "after": 5703,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C12",
+          "before": 5700,
+          "after": 5711,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C12",
+          "before": 5700,
+          "after": 5699,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C13",
+          "before": 5900,
+          "after": 5903,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C13",
+          "before": 5900,
+          "after": 5911,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C13",
+          "before": 5900,
+          "after": 5899,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!M2",
+          "before": 1533,
+          "after": 1536,
+          "reference": "Yes",
+          "candidate": "No",
+          "outcome": "different"
+        },
+        {
+          "cell": "Sheet1!M2",
+          "before": 1533,
+          "after": 1544,
+          "reference": "Yes",
+          "candidate": "No",
+          "outcome": "different"
+        }
+      ],
+      "isolatedCell": "Sheet1!M2",
+      "evidence": [
+        {
+          "cell": "Sheet1!M2",
+          "before": 1533,
+          "after": 1536,
+          "reference": "Yes",
+          "candidate": "No",
+          "outcome": "different"
+        },
+        {
+          "cell": "Sheet1!M2",
+          "before": 1533,
+          "after": 1544,
+          "reference": "Yes",
+          "candidate": "No",
+          "outcome": "different"
+        }
+      ],
+      "verdict": "unresolved"
+    },
+    {
+      "id": "synthetic-043",
+      "model": "claude-sonnet-5-6",
+      "file": "results/claude-sonnet-5-6_synthetic.jsonl",
+      "formula": "=B2*C2",
+      "reference": "=IF(B2=0,0,B2*C2/B2)",
+      "discovery": {
+        "variantIndex": 0,
+        "mutatedCells": 2,
+        "referenceChanged": true,
+        "referenceDisplay": "20",
+        "candidateDisplay": "60",
+        "matched": false
+      },
+      "baseline": {
+        "reference": "0",
+        "candidate": "0",
+        "outcome": "match"
+      },
+      "attempts": [
+        {
+          "cell": "Sheet1!B2",
+          "before": 0,
+          "after": 3,
+          "reference": "10",
+          "candidate": "30",
+          "outcome": "different"
+        },
+        {
+          "cell": "Sheet1!B2",
+          "before": 0,
+          "after": 11,
+          "reference": "10",
+          "candidate": "110",
+          "outcome": "different"
+        }
+      ],
+      "isolatedCell": "Sheet1!B2",
+      "evidence": [
+        {
+          "cell": "Sheet1!B2",
+          "before": 0,
+          "after": 3,
+          "reference": "10",
+          "candidate": "30",
+          "outcome": "different"
+        },
+        {
+          "cell": "Sheet1!B2",
+          "before": 0,
+          "after": 11,
+          "reference": "10",
+          "candidate": "110",
+          "outcome": "different"
+        }
+      ],
+      "verdict": "unresolved"
+    },
+    {
+      "id": "seed-004",
+      "model": "gemini-3.5-flash",
+      "file": "results/gemini-3.5-flash_seed.jsonl",
+      "formula": "=IF(COUNTIF(C:C,\"*\"&TEXT(M2,\"0\")&\"*\")>0,\"Yes\",\"No\")",
+      "reference": "=IF(SUM(--ISNUMBER(SEARCH(C2&\", \",SUBSTITUTE($C$2:$C$14,\"-\",\", \")&\", \")))>0,\"Yes\",\"No\")",
+      "discovery": {
+        "variantIndex": 0,
+        "mutatedCells": 5,
+        "referenceChanged": false,
+        "referenceDisplay": "Yes",
+        "candidateDisplay": "No",
+        "matched": false
+      },
+      "baseline": {
+        "reference": "Yes",
+        "candidate": "Yes",
+        "outcome": "match"
+      },
+      "attempts": [
+        {
+          "cell": "Sheet1!C3",
+          "before": 1944,
+          "after": 1947,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C3",
+          "before": 1944,
+          "after": 1955,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C3",
+          "before": 1944,
+          "after": 1943,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C10",
+          "before": 6666,
+          "after": 6669,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C10",
+          "before": 6666,
+          "after": 6677,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C10",
+          "before": 6666,
+          "after": 6665,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C12",
+          "before": 5700,
+          "after": 5703,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C12",
+          "before": 5700,
+          "after": 5711,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C12",
+          "before": 5700,
+          "after": 5699,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C13",
+          "before": 5900,
+          "after": 5903,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C13",
+          "before": 5900,
+          "after": 5911,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C13",
+          "before": 5900,
+          "after": 5899,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!M2",
+          "before": 1533,
+          "after": 1536,
+          "reference": "Yes",
+          "candidate": "No",
+          "outcome": "different"
+        },
+        {
+          "cell": "Sheet1!M2",
+          "before": 1533,
+          "after": 1544,
+          "reference": "Yes",
+          "candidate": "No",
+          "outcome": "different"
+        }
+      ],
+      "isolatedCell": "Sheet1!M2",
+      "evidence": [
+        {
+          "cell": "Sheet1!M2",
+          "before": 1533,
+          "after": 1536,
+          "reference": "Yes",
+          "candidate": "No",
+          "outcome": "different"
+        },
+        {
+          "cell": "Sheet1!M2",
+          "before": 1533,
+          "after": 1544,
+          "reference": "Yes",
+          "candidate": "No",
+          "outcome": "different"
+        }
+      ],
+      "verdict": "unresolved"
+    },
+    {
+      "id": "synthetic-043",
+      "model": "gemini-3.5-flash",
+      "file": "results/gemini-3.5-flash_synthetic.jsonl",
+      "formula": "=B2*C2",
+      "reference": "=IF(B2=0,0,B2*C2/B2)",
+      "discovery": {
+        "variantIndex": 0,
+        "mutatedCells": 2,
+        "referenceChanged": true,
+        "referenceDisplay": "20",
+        "candidateDisplay": "60",
+        "matched": false
+      },
+      "baseline": {
+        "reference": "0",
+        "candidate": "0",
+        "outcome": "match"
+      },
+      "attempts": [
+        {
+          "cell": "Sheet1!B2",
+          "before": 0,
+          "after": 3,
+          "reference": "10",
+          "candidate": "30",
+          "outcome": "different"
+        },
+        {
+          "cell": "Sheet1!B2",
+          "before": 0,
+          "after": 11,
+          "reference": "10",
+          "candidate": "110",
+          "outcome": "different"
+        }
+      ],
+      "isolatedCell": "Sheet1!B2",
+      "evidence": [
+        {
+          "cell": "Sheet1!B2",
+          "before": 0,
+          "after": 3,
+          "reference": "10",
+          "candidate": "30",
+          "outcome": "different"
+        },
+        {
+          "cell": "Sheet1!B2",
+          "before": 0,
+          "after": 11,
+          "reference": "10",
+          "candidate": "110",
+          "outcome": "different"
+        }
+      ],
+      "verdict": "unresolved"
+    },
+    {
+      "id": "seed-004",
+      "model": "gpt-4.1-mini",
+      "file": "results/gpt-4.1-mini_seed.jsonl",
+      "formula": "=IF(ISNUMBER(MATCH(TRUE,ISNUMBER(SEARCH(TEXT(M2,\"0\"),C:C)),0)),\"Yes\",\"No\")",
+      "reference": "=IF(SUM(--ISNUMBER(SEARCH(C2&\", \",SUBSTITUTE($C$2:$C$14,\"-\",\", \")&\", \")))>0,\"Yes\",\"No\")",
+      "discovery": {
+        "variantIndex": 0,
+        "mutatedCells": 5,
+        "referenceChanged": false,
+        "referenceDisplay": "Yes",
+        "candidateDisplay": "No",
+        "matched": false
+      },
+      "baseline": {
+        "reference": "Yes",
+        "candidate": "Yes",
+        "outcome": "match"
+      },
+      "attempts": [
+        {
+          "cell": "Sheet1!C3",
+          "before": 1944,
+          "after": 1947,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C3",
+          "before": 1944,
+          "after": 1955,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C3",
+          "before": 1944,
+          "after": 1943,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C10",
+          "before": 6666,
+          "after": 6669,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C10",
+          "before": 6666,
+          "after": 6677,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C10",
+          "before": 6666,
+          "after": 6665,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C12",
+          "before": 5700,
+          "after": 5703,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C12",
+          "before": 5700,
+          "after": 5711,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C12",
+          "before": 5700,
+          "after": 5699,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C13",
+          "before": 5900,
+          "after": 5903,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C13",
+          "before": 5900,
+          "after": 5911,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C13",
+          "before": 5900,
+          "after": 5899,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!M2",
+          "before": 1533,
+          "after": 1536,
+          "reference": "Yes",
+          "candidate": "No",
+          "outcome": "different"
+        },
+        {
+          "cell": "Sheet1!M2",
+          "before": 1533,
+          "after": 1544,
+          "reference": "Yes",
+          "candidate": "No",
+          "outcome": "different"
+        }
+      ],
+      "isolatedCell": "Sheet1!M2",
+      "evidence": [
+        {
+          "cell": "Sheet1!M2",
+          "before": 1533,
+          "after": 1536,
+          "reference": "Yes",
+          "candidate": "No",
+          "outcome": "different"
+        },
+        {
+          "cell": "Sheet1!M2",
+          "before": 1533,
+          "after": 1544,
+          "reference": "Yes",
+          "candidate": "No",
+          "outcome": "different"
+        }
+      ],
+      "verdict": "unresolved"
+    },
+    {
+      "id": "synthetic-043",
+      "model": "gpt-4.1-mini",
+      "file": "results/gpt-4.1-mini_synthetic.jsonl",
+      "formula": "=B2*C2",
+      "reference": "=IF(B2=0,0,B2*C2/B2)",
+      "discovery": {
+        "variantIndex": 0,
+        "mutatedCells": 2,
+        "referenceChanged": true,
+        "referenceDisplay": "20",
+        "candidateDisplay": "60",
+        "matched": false
+      },
+      "baseline": {
+        "reference": "0",
+        "candidate": "0",
+        "outcome": "match"
+      },
+      "attempts": [
+        {
+          "cell": "Sheet1!B2",
+          "before": 0,
+          "after": 3,
+          "reference": "10",
+          "candidate": "30",
+          "outcome": "different"
+        },
+        {
+          "cell": "Sheet1!B2",
+          "before": 0,
+          "after": 11,
+          "reference": "10",
+          "candidate": "110",
+          "outcome": "different"
+        }
+      ],
+      "isolatedCell": "Sheet1!B2",
+      "evidence": [
+        {
+          "cell": "Sheet1!B2",
+          "before": 0,
+          "after": 3,
+          "reference": "10",
+          "candidate": "30",
+          "outcome": "different"
+        },
+        {
+          "cell": "Sheet1!B2",
+          "before": 0,
+          "after": 11,
+          "reference": "10",
+          "candidate": "110",
+          "outcome": "different"
+        }
+      ],
+      "verdict": "unresolved"
+    },
+    {
+      "id": "seed-004",
+      "model": "gpt-4.1",
+      "file": "results/gpt-4.1_seed.jsonl",
+      "formula": "=IF(SUMPRODUCT(--ISNUMBER(SEARCH(M2,C:C)))>0,\"Yes\",\"No\")",
+      "reference": "=IF(SUM(--ISNUMBER(SEARCH(C2&\", \",SUBSTITUTE($C$2:$C$14,\"-\",\", \")&\", \")))>0,\"Yes\",\"No\")",
+      "discovery": {
+        "variantIndex": 0,
+        "mutatedCells": 5,
+        "referenceChanged": false,
+        "referenceDisplay": "Yes",
+        "candidateDisplay": "No",
+        "matched": false
+      },
+      "baseline": {
+        "reference": "Yes",
+        "candidate": "Yes",
+        "outcome": "match"
+      },
+      "attempts": [
+        {
+          "cell": "Sheet1!C3",
+          "before": 1944,
+          "after": 1947,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C3",
+          "before": 1944,
+          "after": 1955,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C3",
+          "before": 1944,
+          "after": 1943,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C10",
+          "before": 6666,
+          "after": 6669,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C10",
+          "before": 6666,
+          "after": 6677,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C10",
+          "before": 6666,
+          "after": 6665,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C12",
+          "before": 5700,
+          "after": 5703,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C12",
+          "before": 5700,
+          "after": 5711,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C12",
+          "before": 5700,
+          "after": 5699,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C13",
+          "before": 5900,
+          "after": 5903,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C13",
+          "before": 5900,
+          "after": 5911,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!C13",
+          "before": 5900,
+          "after": 5899,
+          "reference": "Yes",
+          "candidate": "Yes",
+          "outcome": "match"
+        },
+        {
+          "cell": "Sheet1!M2",
+          "before": 1533,
+          "after": 1536,
+          "reference": "Yes",
+          "candidate": "No",
+          "outcome": "different"
+        },
+        {
+          "cell": "Sheet1!M2",
+          "before": 1533,
+          "after": 1544,
+          "reference": "Yes",
+          "candidate": "No",
+          "outcome": "different"
+        }
+      ],
+      "isolatedCell": "Sheet1!M2",
+      "evidence": [
+        {
+          "cell": "Sheet1!M2",
+          "before": 1533,
+          "after": 1536,
+          "reference": "Yes",
+          "candidate": "No",
+          "outcome": "different"
+        },
+        {
+          "cell": "Sheet1!M2",
+          "before": 1533,
+          "after": 1544,
+          "reference": "Yes",
+          "candidate": "No",
+          "outcome": "different"
+        }
+      ],
+      "verdict": "unresolved"
+    },
+    {
+      "id": "synthetic-043",
+      "model": "gpt-4.1",
+      "file": "results/gpt-4.1_synthetic.jsonl",
+      "formula": "=B2*C2",
+      "reference": "=IF(B2=0,0,B2*C2/B2)",
+      "discovery": {
+        "variantIndex": 0,
+        "mutatedCells": 2,
+        "referenceChanged": true,
+        "referenceDisplay": "20",
+        "candidateDisplay": "60",
+        "matched": false
+      },
+      "baseline": {
+        "reference": "0",
+        "candidate": "0",
+        "outcome": "match"
+      },
+      "attempts": [
+        {
+          "cell": "Sheet1!B2",
+          "before": 0,
+          "after": 3,
+          "reference": "10",
+          "candidate": "30",
+          "outcome": "different"
+        },
+        {
+          "cell": "Sheet1!B2",
+          "before": 0,
+          "after": 11,
+          "reference": "10",
+          "candidate": "110",
+          "outcome": "different"
+        }
+      ],
+      "isolatedCell": "Sheet1!B2",
+      "evidence": [
+        {
+          "cell": "Sheet1!B2",
+          "before": 0,
+          "after": 3,
+          "reference": "10",
+          "candidate": "30",
+          "outcome": "different"
+        },
+        {
+          "cell": "Sheet1!B2",
+          "before": 0,
+          "after": 11,
+          "reference": "10",
+          "candidate": "110",
+          "outcome": "different"
+        }
+      ],
+      "verdict": "unresolved"
+    },
+    {
+      "id": "synthetic-110",
+      "model": "gpt-4.1",
+      "file": "results/gpt-4.1_synthetic.jsonl",
+      "formula": "=IF(C3=0,\"\", (B3-C3)/C3)",
+      "reference": "=IF(C3<>0, (B2-C2)/C3, \"\")",
+      "discovery": {
+        "variantIndex": 0,
+        "mutatedCells": 4,
+        "referenceChanged": true,
+        "referenceDisplay": "453.33333333",
+        "candidateDisplay": "283.33333333",
+        "matched": false
+      },
+      "baseline": {
+        "reference": "",
+        "candidate": "",
+        "outcome": "match"
+      },
+      "attempts": [
+        {
+          "cell": "Sheet1!C3",
+          "before": 0,
+          "after": 3,
+          "reference": "266.66666667",
+          "candidate": "165.66666667",
+          "outcome": "different"
+        },
+        {
+          "cell": "Sheet1!C3",
+          "before": 0,
+          "after": 11,
+          "reference": "72.727272727",
+          "candidate": "44.454545455",
+          "outcome": "different"
+        }
+      ],
+      "isolatedCell": "Sheet1!C3",
+      "evidence": [
+        {
+          "cell": "Sheet1!C3",
+          "before": 0,
+          "after": 3,
+          "reference": "266.66666667",
+          "candidate": "165.66666667",
+          "outcome": "different"
+        },
+        {
+          "cell": "Sheet1!C3",
+          "before": 0,
+          "after": 11,
+          "reference": "72.727272727",
+          "candidate": "44.454545455",
+          "outcome": "different"
+        }
+      ],
+      "verdict": "unresolved"
+    }
+  ]
+}
