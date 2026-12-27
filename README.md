@@ -1,17 +1,21 @@
 # forepbench-eval
 
-**A correct value can hide two different bugs.** I built this grader to rerun repaired Excel formulas after changing the inputs. In a four-model audit of 178 cases, nine apparent passes across three cases failed that second check.
+**What can a matching spreadsheet value hide?** I tested four models on 178 Excel tasks and reran their repairs after changing the inputs. Nine of 712 repairs matched the reference on the original sheet but diverged on a new input. Those nine disagreements came from three tasks.
 
-- **Model error.** On `seed-004`, all four models searched cell `M2` instead of `C2`. The original sheet gave both lookups the same answer.
+- **Ambiguous reference.** On `seed-004`, all four models kept the `M2` lookup from the [user’s original formula](https://github.com/microsoft/prose-benchmarks/blob/48b16515821e8b9d9964f1264678e998592161ef/FoRepBench/dataset/seed_data.json#L1167-L1181). The reference searches for `C2` in a range that includes `C2` itself. Changing the inputs exposed the difference. The test alone cannot tell us which behavior the user intended.
 - **Benchmark error.** On `synthetic-043`, a price of zero hid a mistake in the reference formula. Change the price to 3 with 10 units in stock and the correct total is 30. The reference returns 10.
 
 The reruns exposed two faulty references. A separate audit found 14 more. [Read the report with the formulas](https://github.com/microsoft/prose-benchmarks/issues/27) · [Inspect the audit](./docs/AUDIT.md) · [Run the grader](#inspect-ai-quickstart)
 
+**Check the result.** Compare the [saved GPT-4.1 repair](./results/gpt-4.1_seed.jsonl#L4) with the [original prompt and reference](https://github.com/microsoft/prose-benchmarks/blob/48b16515821e8b9d9964f1264678e998592161ef/FoRepBench/dataset/seed_data.json#L1167-L1181). After the [TypeScript setup](#typescript-cli-quickstart), run `node scripts/render-results.mjs --check` to verify the audit table and chart against the saved runs without calling a model.
+
 ## Implementation and scope
+
+The 591-case Inspect AI task retains `seed-004` for comparability. The [manifest](./forepbench_eval/verified_manifest.json) records that the formulas run under HyperFormula. That check cannot settle the intended lookup cell.
 
 Execution-based grader, counterfactual perturbation harness, and [Inspect AI](https://inspect.aisi.org.uk/) evaluation for the **HyperFormula-verified subset** of [FoRepBench](https://arxiv.org/abs/2508.11715) (KDD 2025 Workshop). Built from scratch on open-source [HyperFormula 3.5](https://hyperformula.handsontable.com/) and the pinned [FoRepBench dataset](https://github.com/microsoft/prose-benchmarks/tree/48b16515821e8b9d9964f1264678e998592161ef/FoRepBench/dataset); contains no proprietary Microsoft `Calc.ts` code.
 
-> **Scope note:** The Inspect AI task (`forepbench_eval`, `v0.3.1`) evaluates **591/677 clean HyperFormula 3.5-verifiable cases** (28/59 real MrExcel forum seeds + 563/618 synthetic cases; 70 cases fail full faulty+reference verification under HyperFormula 3.5 — 48 with ungradable references using unsupported functions such as `LET`, `LAMBDA`, `AGGREGATE`, or `XMATCH` plus 22 where the faulty formula does not reproduce its annotated error — excluded via [`forepbench_eval/verified_manifest.json`](./forepbench_eval/verified_manifest.json), and 16 synthetic cases with verified ground-truth defects — 2 surfaced via live overturns plus 14 via a systematic model-blind scan — excluded via `drop_known_broken()` citing [microsoft/prose-benchmarks#27](https://github.com/microsoft/prose-benchmarks/issues/27#issuecomment-8098649772)). Scores are **not** directly comparable to the paper's proprietary Excel `Calc.ts` numbers. Because the combined split is ~95% synthetic, headline metrics report `seed` and `synthetic` accuracy separately alongside template-clustered `stderr`, plus raw `static_exact` (paper-style exact match) and `can_execute`.
+> **Scope note:** The Inspect AI task (`forepbench_eval`, `v0.3.1`) evaluates **591 of 677 cases after HyperFormula 3.5 checks and reference exclusions** (28/59 real MrExcel forum seeds + 563/618 synthetic cases; 70 cases fail full faulty+reference verification under HyperFormula 3.5 — 48 with ungradable references using unsupported functions such as `LET`, `LAMBDA`, `AGGREGATE`, or `XMATCH` plus 22 where the faulty formula does not reproduce its annotated error — excluded via [`forepbench_eval/verified_manifest.json`](./forepbench_eval/verified_manifest.json), and 16 synthetic cases with verified ground-truth defects — 2 surfaced via live overturns plus 14 via a systematic model-blind scan — excluded via `drop_known_broken()` citing [microsoft/prose-benchmarks#27](https://github.com/microsoft/prose-benchmarks/issues/27#issuecomment-8098649772)). Scores are **not** directly comparable to the paper's proprietary Excel `Calc.ts` numbers. Because the combined split is ~95% synthetic, headline metrics report `seed` and `synthetic` accuracy separately alongside template-clustered `stderr`, plus raw `static_exact` (paper-style exact match) and `can_execute`.
 
 ## Inspect AI Quickstart
 
@@ -29,7 +33,7 @@ uv run inspect eval forepbench_eval/tasks.py -T split=seed --model openai/gpt-4.
 ```bash
 npm ci --ignore-scripts
 npm run fetch-data    # downloads pinned 59 MrExcel seeds + 618 synthetic cases (SHA-256 verified)
-npm test              # unit tests + 100% ref self-match (629 scorable refs; 591 clean hardened cases)
+npm test              # unit tests + 100% ref self-match (629 scorable refs; 591 filtered cases)
 npm run validate      # dataset SHA-256 & HyperFormula coverage audit
 
 # Replay committed audits and paired McNemar comparisons offline
@@ -44,9 +48,9 @@ OPENAI_API_KEY=... node dist/src/cli.js run --provider openai --model gpt-4.1 --
 OPENAI_API_KEY=... node dist/src/cli.js judge --provider openai --model gpt-4.1-mini --in results/custom_seed.jsonl
 ```
 
-## Inspect AI Baseline Results (591 Clean Cases)
+## Inspect AI Baseline Results (591 Filtered Cases)
 
-Full 591-case Inspect AI runs (`28` real MrExcel seeds + `563` clean synthetic; `0` sample errors). Because 20–35% of passing synthetic repairs rely on `fallback_equivalent` grading over unspecified `#DIV/0!`/`#N/A` sentinels, raw `static_exact` is reported alongside primary `repair` accuracy (note that `claude-sonnet-5-6` leads on `static_exact` while rewriting more synthetic `#DIV/0!` formulas away from the reference arithmetic):
+Full 591-case Inspect AI runs (`28` real MrExcel seeds + `563` filtered synthetic; `0` sample errors). Because 20–35% of passing synthetic repairs rely on `fallback_equivalent` grading over unspecified `#DIV/0!`/`#N/A` sentinels, raw `static_exact` is reported alongside primary `repair` accuracy (note that `claude-sonnet-5-6` leads on `static_exact` while rewriting more synthetic `#DIV/0!` formulas away from the reference arithmetic):
 
 | Model | `repair` | Real Seeds (28) | Synthetic (563) | Clustered SE | `static_exact` | `can_execute` |
 |---|---:|---:|---:|---:|---:|---:|
@@ -54,7 +58,7 @@ Full 591-case Inspect AI runs (`28` real MrExcel seeds + `563` clean synthetic; 
 | `google/gemini-3.5-flash` | **77.8%** | **53.6%** | 79.0% | 2.1% | 51.8% | 99.7% |
 | `anthropic/claude-sonnet-5-6` | **70.1%** | **53.6%** | 70.9% | 2.5% | **57.4%** | 99.7% |
 
-*Global cheat-baseline audit across all 591 clean cases: gold reference `591/591` (100%), faulty formula `0/591` (0%), `"#DIV/0!"` error-masking `0/591` (0%), constant `=""` `1/591` (0.2%, `0/136` on `#N/A` lookups), constant `=0` `13/591` (2.2%, mostly text-column `SUMPRODUCT` cases where numeric perturbation leaves text cells at 0).*
+*Global cheat-baseline audit across all 591 filtered cases: gold reference `591/591` (100%), faulty formula `0/591` (0%), `"#DIV/0!"` error-masking `0/591` (0%), constant `=""` `1/591` (0.2%, `0/136` on `#N/A` lookups), constant `=0` `13/591` (2.2%, mostly text-column `SUMPRODUCT` cases where numeric perturbation leaves text cells at 0).*
 
 ## Results (TypeScript CLI Strict-Static & Blind-Judge Audit)
 
@@ -76,7 +80,7 @@ The chart and compact table below summarize the **TypeScript CLI audit** (`resul
 <!-- RESULTS:END -->
 
 Key takeaways:
-- **Counterfactual perturbation caught real wrong-cell bugs and flawed synthetic references:** Mutating referenced input cells (`K = 3`) overturned **9** single-state matches across 3 cases — all 4 models searched `M2` instead of `C2` on real forum case `seed-004`, while `synthetic-043` and `synthetic-110` exposed bugs in the synthetic ground-truth formulas hidden by zero cells.
+- **Nine disagreements across three tasks.** Five came from two faulty synthetic references (`synthetic-043` and `synthetic-110`). The other four came from the ambiguous `seed-004` lookup. The table measures agreement with the reference under changed inputs. The nine reversals should not be counted as nine model errors.
 - **Blind judging over-credits runnable wrong formulas:** Execution-free judging (`openai/gpt-4.1-mini`) produced **28–39 false positives per 150 synthetic cases** (`κ = 0.34–0.47`; `0.14–0.41` on seeds), even though 98–100% of synthetic repairs executed cleanly.
 - **Dataset & harness fixes:** Assigned canonical positional IDs to fix 4 colliding IDs in `seed_data.json`, normalized Excel bare `TRUE`/`FALSE` literals and sheet-cell prefixes (`71.7% → 93.7%` verified synthetic pairs), and separated `ungradable_reference` cases from model errors.
 
