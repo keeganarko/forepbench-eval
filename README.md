@@ -9,6 +9,31 @@ The reruns exposed two faulty references. A separate audit found 14 more. [Read 
 
 **Check the result.** Compare the [saved GPT-4.1 repair](./results/gpt-4.1_seed.jsonl#L4) with the [original prompt and reference](https://github.com/microsoft/prose-benchmarks/blob/48b16515821e8b9d9964f1264678e998592161ef/FoRepBench/dataset/seed_data.json#L1167-L1181). After the [TypeScript setup](#typescript-cli-quickstart), run `node scripts/render-results.mjs --check` to verify the audit table and chart against the saved runs without calling a model.
 
+## Isolating a disagreement offline
+
+[Investigator source](./src/investigate.ts) · [All probes and saved outputs](./docs/investigation.json) · [Human review of the three cases](./docs/AUDIT.md#2-case-level-counterfactual-overturns-9-runs-across-3-cases)
+
+After the TypeScript setup below, run the following from the repository root. The command uses local workbooks and model outputs. It makes no network requests.
+
+```bash
+node dist/src/investigate.js > /tmp/forepbench-investigation.json
+diff -u docs/investigation.json /tmp/forepbench-investigation.json
+# Or investigate one saved run
+node dist/src/investigate.js results/gpt-4.1_seed.jsonl
+```
+
+Of 712 saved repairs, 418 matched the original output. The existing grader could test changed inputs for 396 of those matches. The remaining 22 had no valid numeric probe. Nine repairs diverged across three tasks.
+
+| Task | Runs | Single input changed | Reference | Repair |
+| --- | ---: | --- | --- | --- |
+| seed-004 | 4 | M2 from 1533 to 1536 | Yes | No |
+| synthetic-043 | 4 | B2 from 0 to 3 | 10 | 30 |
+| synthetic-110 | 1 | C3 from 0 to 3 | 266.67 | 165.67 |
+
+For each disagreement, the investigator asks whether changing just one input is sufficient. It tests up to 64 referenced numeric cells in order, starting with zeros. It resets the sheet for each change and tries offsets of +3, +11 and −1. It stops at the first cell with different, error-free outputs at two distinct new values. The JSON retains every attempted change, both formulas and the input file hashes.
+
+All nine had a single-cell explanation. The code leaves correctness unresolved. For instance, changing M2 demonstrates that the formulas disagree about the lookup key, but the intended behavior needs human review. These are development cases from the original audit. Performance on unseen tasks remains unmeasured.
+
 ## Implementation and scope
 
 The 591-case Inspect AI task retains `seed-004` for comparability. The [manifest](./forepbench_eval/verified_manifest.json) records that the formulas run under HyperFormula. That check cannot settle the intended lookup cell.
