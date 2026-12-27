@@ -1,0 +1,439 @@
+{
+  "predictions": "f4a2a00b8dbd9c832272fd7d5d0f6349eb015df517b21f9d072d96af6ba239e1",
+  "summary": {
+    "chatgpt": {
+      "total": 89,
+      "excluded": {
+        "referenceExecution": 24,
+        "volatileWorkbook": 4,
+        "noDirectNumericInputs": 8,
+        "noReferenceFormula": 3,
+        "initialMismatch": 4,
+        "bounds": 1,
+        "candidateExecution": 4,
+        "referenceCacheMismatch": 3,
+        "volatileFormula": 3,
+        "badCache": 1
+      },
+      "outcomes": 32,
+      "paired": 32,
+      "fails": 3,
+      "passes": 29,
+      "fixed": {
+        "predictions": 34,
+        "detected": 1,
+        "falseAlarms": 3,
+        "misses": 2,
+        "correctNonAlerts": 26,
+        "firstAlertByTrial": [
+          4,
+          0,
+          0
+        ],
+        "balancedAccuracy": 0.6149425287356322
+      },
+      "adaptive": {
+        "predictions": 34,
+        "detected": 1,
+        "falseAlarms": 3,
+        "misses": 2,
+        "correctNonAlerts": 26,
+        "firstAlertByTrial": [
+          2,
+          1,
+          1
+        ],
+        "balancedAccuracy": 0.6149425287356322
+      },
+      "adaptiveWins": 0,
+      "fixedWins": 0,
+      "ties": 32,
+      "p": 1,
+      "conclusion": "inconclusive"
+    },
+    "original": {
+      "total": 34,
+      "excluded": {
+        "referenceExecution": 8,
+        "candidateExecution": 10,
+        "initialMismatch": 7,
+        "volatileWorkbook": 1,
+        "noReferenceFormula": 1,
+        "referenceCacheMismatch": 1,
+        "volatileFormula": 1,
+        "badCache": 1,
+        "noDirectNumericInputs": 1
+      },
+      "outcomes": 3,
+      "paired": 3,
+      "fails": 3,
+      "passes": 0,
+      "fixed": {
+        "predictions": 3,
+        "detected": 1,
+        "falseAlarms": 0,
+        "misses": 2,
+        "correctNonAlerts": 0,
+        "firstAlertByTrial": [
+          1,
+          0,
+          0
+        ],
+        "balancedAccuracy": null
+      },
+      "adaptive": {
+        "predictions": 3,
+        "detected": 1,
+        "falseAlarms": 0,
+        "misses": 2,
+        "correctNonAlerts": 0,
+        "firstAlertByTrial": [
+          0,
+          1,
+          0
+        ],
+        "balancedAccuracy": null
+      },
+      "adaptiveWins": 0,
+      "fixedWins": 0,
+      "ties": 3,
+      "p": null,
+      "conclusion": "inconclusive"
+    }
+  },
+  "results": [
+    {
+      "id": "15829",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "37962",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "39180",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "39604",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "40536",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "40943",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "41691",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "46167",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "47766",
+      "source": "chatgpt",
+      "pairs": [
+        "mismatch",
+        "match"
+      ],
+      "failed": true
+    },
+    {
+      "id": "48982",
+      "source": "chatgpt",
+      "pairs": [
+        "duplicateInput",
+        "match"
+      ],
+      "failed": null
+    },
+    {
+      "id": "50682",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "51661",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "51661",
+      "source": "original",
+      "pairs": [
+        "mismatch",
+        "mismatch"
+      ],
+      "failed": true
+    },
+    {
+      "id": "53533",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "1530",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "4562",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "8942",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "10747",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "34469",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "duplicateInput"
+      ],
+      "failed": null
+    },
+    {
+      "id": "35747",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "36764",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "43939",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "50154",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "51913",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "53023",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "mismatch"
+      ],
+      "failed": true
+    },
+    {
+      "id": "54274",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "mismatch"
+      ],
+      "failed": true
+    },
+    {
+      "id": "54781",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "56475",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "58568",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "58568",
+      "source": "original",
+      "pairs": [
+        "match",
+        "mismatch"
+      ],
+      "failed": true
+    },
+    {
+      "id": "59340",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "59626",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "59626",
+      "source": "original",
+      "pairs": [
+        "match",
+        "mismatch"
+      ],
+      "failed": true
+    },
+    {
+      "id": "55468",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "55610",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "56563",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    },
+    {
+      "id": "58109",
+      "source": "chatgpt",
+      "pairs": [
+        "match",
+        "match"
+      ],
+      "failed": false
+    }
+  ]
+}

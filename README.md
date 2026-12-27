@@ -9,6 +9,8 @@ The reruns exposed two faulty references. A separate audit found 14 more. [Read 
 
 **Check the result.** Compare the [saved GPT-4.1 repair](./results/gpt-4.1_seed.jsonl#L4) with the [original prompt and reference](https://github.com/microsoft/prose-benchmarks/blob/48b16515821e8b9d9964f1264678e998592161ef/FoRepBench/dataset/seed_data.json#L1167-L1181). After the [TypeScript setup](#typescript-cli-quickstart), run `node scripts/render-results.mjs --check` to verify the audit table and chart against the saved runs without calling a model.
 
+**[Do input changes predict failures on other workbooks?](./study/README.md)** In a separate SpreadsheetBench pilot, fixed and adaptive tests made the same predictions on all 32 scorable ChatGPT attempts. Each caught one of three failures and raised three false alarms. There were too few failures to favor either method. [Protocol](./study/PROTOCOL.md) · [Trial records](./study/predictions.json) · [Held-out results](./study/outcomes.json)
+
 ## Isolating a disagreement offline
 
 [Investigator source](./src/investigate.ts) · [All probes and saved outputs](./docs/investigation.json) · [Human review of the three cases](./docs/AUDIT.md#2-case-level-counterfactual-overturns-9-runs-across-3-cases)
