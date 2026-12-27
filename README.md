@@ -1,5 +1,14 @@
 # forepbench-eval
 
+**A correct value can hide two different bugs.** I built this grader to rerun repaired Excel formulas after changing the inputs. In a four-model audit of 178 cases, nine apparent passes across three cases failed that second check.
+
+- **Model error.** On `seed-004`, all four models searched cell `M2` instead of `C2`. The original sheet gave both lookups the same answer.
+- **Benchmark error.** On `synthetic-043`, a price of zero hid a mistake in the reference formula. Change the price to 3 with 10 units in stock and the correct total is 30. The reference returns 10.
+
+The reruns exposed two faulty references. A separate audit found 14 more. [Read the report with the formulas](https://github.com/microsoft/prose-benchmarks/issues/27) · [Inspect the audit](./docs/AUDIT.md) · [Run the grader](#inspect-ai-quickstart)
+
+## Implementation and scope
+
 Execution-based grader, counterfactual perturbation harness, and [Inspect AI](https://inspect.aisi.org.uk/) evaluation for the **HyperFormula-verified subset** of [FoRepBench](https://arxiv.org/abs/2508.11715) (KDD 2025 Workshop). Built from scratch on open-source [HyperFormula 3.5](https://hyperformula.handsontable.com/) and the pinned [FoRepBench dataset](https://github.com/microsoft/prose-benchmarks/tree/48b16515821e8b9d9964f1264678e998592161ef/FoRepBench/dataset); contains no proprietary Microsoft `Calc.ts` code.
 
 > **Scope note:** The Inspect AI task (`forepbench_eval`, `v0.3.1`) evaluates **591/677 clean HyperFormula 3.5-verifiable cases** (28/59 real MrExcel forum seeds + 563/618 synthetic cases; 70 cases fail full faulty+reference verification under HyperFormula 3.5 — 48 with ungradable references using unsupported functions such as `LET`, `LAMBDA`, `AGGREGATE`, or `XMATCH` plus 22 where the faulty formula does not reproduce its annotated error — excluded via [`forepbench_eval/verified_manifest.json`](./forepbench_eval/verified_manifest.json), and 16 synthetic cases with verified ground-truth defects — 2 surfaced via live overturns plus 14 via a systematic model-blind scan — excluded via `drop_known_broken()` citing [microsoft/prose-benchmarks#27](https://github.com/microsoft/prose-benchmarks/issues/27#issuecomment-8098649772)). Scores are **not** directly comparable to the paper's proprietary Excel `Calc.ts` numbers. Because the combined split is ~95% synthetic, headline metrics report `seed` and `synthetic` accuracy separately alongside template-clustered `stderr`, plus raw `static_exact` (paper-style exact match) and `can_execute`.
